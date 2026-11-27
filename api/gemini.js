@@ -27,14 +27,26 @@ export default async function handler(req, res) {
   if (!apiKey) {
     console.error("GEMINI_API_KEY is not configured in the deployment environment.");
     return res.status(500).json({
-      error: { code: "SERVER_CONFIGURATION", message: "Vexel's AI service is not configured yet. The site owner needs to check the GEMINI_API_KEY environment variable in Vercel." }
+      error: {
+        code: "SERVER_CONFIGURATION",
+        message: "Vexel's AI service is not configured yet. The site owner needs to check the GEMINI_API_KEY environment variable in Vercel."
+      }
     });
   }
 
-  const primaryModel = process.env.GEMINI_MODEL || "gemini-3.6-flash";
-  const fallbackModel = process.env.GEMINI_FALLBACK_MODEL || "gemini-3.8-flash";
-  const lowCostModel = process.env.GEMINI_LOW_COST_MODEL || "gemini-3.5-flash-lite";
-  const models = [...new Set([primaryModel, fallbackModel, lowCostModel].filter(Boolean))];
+  // Prefer the current general-purpose Flash model, then try independent model
+  // pools so a temporary capacity or model-specific quota issue is recoverable.
+  const configuredModels = [
+    process.env.GEMINI_MODEL || "gemini-3.8-flash",
+    process.env.GEMINI_FALLBACK_MODEL || "gemini-3.6-flash",
+    process.env.GEMINI_LOW_COST_MODEL || "gemini-3.5-flash-lite",
+    "gemini-3.8-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash-lite"
+  ];
+  const models = [...new Set(configuredModels
+    .map((model) => typeof model === "string" ? model.trim() : "")
+    .filter((model) => /^[a-z0-9][a-z0-9.-]{0,99}$/i.test(model)))];
 
   // Send only earlier turns as history. This endpoint adds the current user turn once below.
   const contents = history.slice(-32).flatMap((turn) => {
@@ -72,128 +84,199 @@ export default async function handler(req, res) {
   // Crucially, the frontend sends only prior turns; append the current turn exactly once.
   contents.push({ role: "user", parts: currentParts });
 
+  const startedAt = Date.now();
+  const deadline = startedAt + 50000; // Leave a safety margin inside Vercel's 60-second function limit.
+  const requestTimeoutMs = 7500;
+  const attemptsPerModel = 2;
   let lastStatus = 503;
-  let lastFailure = null;
+  let lastModel = null;
+  let lastProviderStatus = "UNAVAILABLE";
+  let sawRateLimit = false;
+  let sawTimeout = false;
+  let sawNetworkFailure = false;
+  const failureSummary = [];
 
-  for (let modelIndex = 0; modelIndex < models.length; modelIndex++) {
-    const model = models[modelIndex];
-    // Retry the configured primary model once; use one bounded fallback attempt to avoid long serverless hangs.
-    const tries = modelIndex === 0 ? 2 : 1;
+  for (const model of models) {
+    let moveToNextModel = false;
 
-    for (let attempt = 0; attempt < tries; attempt++) {
+    for (let attempt = 0; attempt < attemptsPerModel; attempt++) {
+      const remainingMs = deadline - Date.now();
+      if (remainingMs < 1500) break;
+
       let response;
-      let data;
+      let data = {};
+      const controller = new AbortController();
+      const timeoutMs = Math.max(1000, Math.min(requestTimeoutMs, remainingMs - 500));
+      const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
       try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 15000);
-
-        try {
-          response = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "x-goog-api-key": apiKey
-              },
-              signal: controller.signal,
-              body: JSON.stringify({
-                contents
-              })
-            }
-          );
-        } finally {
-          clearTimeout(timeoutId);
-        }
-
+        response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": apiKey
+            },
+            signal: controller.signal,
+            body: JSON.stringify({ contents })
+          }
+        );
         data = await response.json().catch(() => ({}));
-        if (response.ok) return res.status(200).json(data);
+      } catch (error) {
+        sawTimeout ||= error?.name === "AbortError";
+        sawNetworkFailure ||= error?.name !== "AbortError";
+        lastStatus = error?.name === "AbortError" ? 504 : 503;
+        lastModel = model;
+        lastProviderStatus = error?.name === "AbortError" ? "DEADLINE_EXCEEDED" : "NETWORK_ERROR";
+        failureSummary.push({ model, status: lastStatus, kind: lastProviderStatus });
 
-        const details = data?.error || {};
-        const detailText = String(details.message || "").toLowerCase();
-        const isQuotaExhausted =
-          /billing|daily quota|per day|monthly quota|quota exceeded|exceeded your current quota|limit: 0/.test(detailText);
-        const isTransient =
-          response.status === 429 || response.status === 500 ||
-          response.status === 502 || response.status === 503 ||
-          response.status === 504 ||
-          /temporarily unavailable|overloaded|try again later|spike/.test(detailText);
-
-        lastStatus = response.status;
-        lastFailure = { model, status: response.status, detailText, details };
-
-        // A model-specific free-tier/throughput limit may still permit another model.
-        const isModelSpecificQuota =
-          /model\s*[:=]|per[_ ]model|model[- ]specific|model.{0,80}(?:quota|limit)|(?:quota|limit).{0,80}model|limit:\s*0|generate_content_free_tier_requests/.test(detailText);
-        if (isQuotaExhausted && isModelSpecificQuota && modelIndex < models.length - 1) {
-          lastStatus = response.status;
-          lastFailure = { model, status: response.status, detailText: "Model-specific quota reached; trying the next configured model." };
-          break;
+        // A brief exponential backoff with jitter helps recover from transient overload.
+        if (attempt < attemptsPerModel - 1 && Date.now() < deadline - 2000) {
+          const delayMs = 650 * (2 ** attempt) + Math.floor(Math.random() * 250);
+          await new Promise((resolve) => setTimeout(resolve, Math.min(delayMs, deadline - Date.now() - 1000)));
+          continue;
         }
+        moveToNextModel = true;
+        break;
+      } finally {
+        clearTimeout(timeoutId);
+      }
 
-        // A project/account-wide billing limit cannot be bypassed by switching models.
-        if (isQuotaExhausted) {
-          return res.status(429).json({
+      if (response.ok) {
+        const candidate = data?.candidates?.[0];
+        const hasContent = Array.isArray(candidate?.content?.parts) &&
+          candidate.content.parts.some((part) => typeof part?.text === "string" || part?.inline_data || part?.inlineData);
+        if (!candidate || !hasContent) {
+          console.error("Gemini returned an empty or blocked response.", {
+            model,
+            finishReason: candidate?.finishReason || "NO_CANDIDATE"
+          });
+          return res.status(502).json({
             error: {
-              code: "AI_QUOTA_EXHAUSTED",
-              message: "Vexel could not get a response because the Gemini API quota or billing limit has been reached for the available models. This is not a problem with your message. Check the Gemini API quota and billing settings for the key used in Vercel.",
-              retryable: false
+              code: "AI_EMPTY_RESPONSE",
+              message: "Vexel received an empty response from the AI provider. Please try again.",
+              retryable: true
             }
           });
         }
+        return res.status(200).json(data);
+      }
 
-        // Retry transient rate limits or provider overload, then try the fallback model.
-        if (isTransient) {
-          if (attempt < tries - 1) {
-            await new Promise((resolve) => setTimeout(resolve, 1000 * (2 ** attempt)));
-            continue;
-          }
-          break;
-        }
+      const details = data?.error || {};
+      const detailText = String(details.message || "").toLowerCase();
+      const providerStatus = String(details.status || details.code || "").toUpperCase();
+      const isModelSpecificQuota =
+        /model\s*[:=]|per[_ ]model|model[- ]specific|model.{0,80}(?:quota|limit)|(?:quota|limit).{0,80}model|generate_content_free_tier_requests/.test(detailText);
+      const isProjectWideQuota =
+        /billing|daily quota|per day|monthly quota|exceeded your current quota|project.{0,40}quota|account.{0,40}quota/.test(detailText) &&
+        !isModelSpecificQuota;
+      const isTransient =
+        response.status === 408 || response.status === 425 ||
+        response.status === 500 || response.status === 502 ||
+        response.status === 503 || response.status === 504 ||
+        /temporarily unavailable|overloaded|high demand|try again later|spike/.test(detailText);
 
-        const looksLikeModelProblem =
-          response.status === 400 &&
-          /model|not found|not supported|does not exist/.test(detailText);
-        if (looksLikeModelProblem && modelIndex < models.length - 1) break;
+      lastStatus = response.status;
+      lastModel = model;
+      lastProviderStatus = providerStatus || "HTTP_" + response.status;
+      failureSummary.push({ model, status: response.status, providerStatus: lastProviderStatus });
 
-        console.error("Gemini request failed", {
+      if (isProjectWideQuota) {
+        console.error("Gemini project-wide quota or billing limit reached.", {
           model,
           status: response.status,
-          code: details.status || details.code || "UNKNOWN"
+          providerStatus: lastProviderStatus
         });
-        return res.status(response.status >= 400 && response.status < 500 ? response.status : 502).json({
+        return res.status(429).json({
           error: {
-            code: "AI_REQUEST_FAILED",
-            message: response.status === 401 || response.status === 403
-              ? "Vexel could not authenticate with the AI provider. The site owner needs to check the Gemini API key and project permissions."
-              : "Vexel could not process that request. Please check the message and try again.",
+            code: "AI_QUOTA_EXHAUSTED",
+            message: "Vexel cannot generate a response because the Gemini API project quota or billing limit has been reached. The site owner needs to review the API project's usage and limits in Google AI Studio.",
             retryable: false
           }
         });
-      } catch (error) {
-        const timedOut = error?.name === "AbortError";
-        lastStatus = timedOut ? 504 : 503;
-        lastFailure = { model, status: lastStatus, detailText: String(error?.message || "") };
+      }
 
-        if (attempt < tries - 1) {
-          await new Promise((resolve) => setTimeout(resolve, 1000 * (2 ** attempt)));
-          continue;
-        }
+      // A per-model quota/rate limit may not affect the other configured model.
+      if (isModelSpecificQuota || response.status === 429) {
+        sawRateLimit = true;
+        moveToNextModel = true;
         break;
       }
+
+      const looksLikeModelProblem =
+        response.status === 400 &&
+        /model|not found|not supported|does not exist/.test(detailText);
+      if (looksLikeModelProblem) {
+        moveToNextModel = true;
+        break;
+      }
+
+      if (isTransient) {
+        if (attempt < attemptsPerModel - 1 && Date.now() < deadline - 2000) {
+          const retryAfterHeader = response.headers?.get("retry-after");
+          const retryAfterSeconds = Number(retryAfterHeader);
+          const retryDelay = Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+            ? Math.min(retryAfterSeconds * 1000, 1200)
+            : 650 * (2 ** attempt) + Math.floor(Math.random() * 250);
+          await new Promise((resolve) => setTimeout(resolve, Math.min(retryDelay, deadline - Date.now() - 1000)));
+          continue;
+        }
+        moveToNextModel = true;
+        break;
+      }
+
+      console.error("Gemini request failed.", {
+        model,
+        status: response.status,
+        providerStatus: lastProviderStatus
+      });
+      return res.status(response.status >= 400 && response.status < 500 ? response.status : 502).json({
+        error: {
+          code: response.status === 401 || response.status === 403 ? "AI_AUTH_ERROR" : "AI_REQUEST_FAILED",
+          message: response.status === 401 || response.status === 403
+            ? "Vexel could not authenticate with the AI provider. The site owner needs to check the Gemini API key and project permissions."
+            : "Vexel could not process that request. Please try again.",
+          retryable: false
+        }
+      });
     }
+
+    if (moveToNextModel) continue;
+    if (Date.now() >= deadline - 1500) break;
   }
 
-  console.error("Gemini models unavailable after retry/fallback:", {
+  console.error("All configured Gemini models failed.", {
     status: lastStatus,
-    model: lastFailure?.model
+    providerStatus: lastProviderStatus,
+    lastModel,
+    attemptedModels: models,
+    failures: failureSummary,
+    elapsedMs: Date.now() - startedAt
   });
-  return res.status(503).json({
+
+  if (sawRateLimit && !sawTimeout && !sawNetworkFailure && lastStatus === 429) {
+    res.setHeader("Retry-After", "10");
+    return res.status(429).json({
+      error: {
+        code: "AI_RATE_LIMITED",
+        message: "Vexel has reached a temporary Gemini request limit across its available models. Your message is still available in the chat; please retry in a short while.",
+        retryable: true,
+        retryAfterSeconds: 10
+      }
+    });
+  }
+
+  const status = sawTimeout && !sawNetworkFailure && lastStatus === 504 ? 504 : 503;
+  res.setHeader("Retry-After", "5");
+  return res.status(status).json({
     error: {
-      code: "AI_TEMPORARILY_UNAVAILABLE",
-      message: "Vexel's AI provider is temporarily busy. Your message is still here—please wait a moment and try again. If this keeps happening, the site owner should check the Gemini API quota and service status.",
-      retryable: true
+      code: status === 504 ? "AI_TIMEOUT" : "AI_TEMPORARILY_UNAVAILABLE",
+      message: status === 504
+        ? "Vexel's AI provider took too long to respond after trying its backup models. Your message is still available; please retry."
+        : "Gemini is temporarily overloaded or unreachable. Vexel has retried and checked its backup models, but none responded. Your message is still available—please retry shortly.",
+      retryable: true,
+      retryAfterSeconds: 5
     }
   });
 }
