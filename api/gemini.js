@@ -85,6 +85,10 @@ export default async function handler(req, res) {
   contents.push({ role: "user", parts: currentParts });
 
   const startedAt = Date.now();
+  console.info("[Vexel AI] chat request received.", {
+    historyTurns: contents.length - 1,
+    imageCount: currentParts.filter((part) => part.inline_data).length
+  });
   const deadline = startedAt + 50000; // Leave a safety margin inside Vercel's 60-second function limit.
   const requestTimeoutMs = 7500;
   const attemptsPerModel = 2;
