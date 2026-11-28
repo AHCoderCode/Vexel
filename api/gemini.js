@@ -37,12 +37,12 @@ export default async function handler(req, res) {
   // Prefer the current general-purpose Flash model, then try independent model
   // pools so a temporary capacity or model-specific quota issue is recoverable.
   const configuredModels = [
-    process.env.GEMINI_MODEL || "gemini-3.8-flash",
-    process.env.GEMINI_FALLBACK_MODEL || "gemini-3.6-flash",
-    process.env.GEMINI_LOW_COST_MODEL || "gemini-3.5-flash-lite",
+    process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+    process.env.GEMINI_FALLBACK_MODEL || "gemini-3.8-flash",
+    process.env.GEMINI_LOW_COST_MODEL || "gemini-3.6-flash",
+    "gemini-3.5-flash-lite",
     "gemini-3.8-flash",
-    "gemini-3.6-flash",
-    "gemini-3.5-flash-lite"
+    "gemini-3.6-flash"
   ];
   const models = [...new Set(configuredModels
     .map((model) => typeof model === "string" ? model.trim() : "")
