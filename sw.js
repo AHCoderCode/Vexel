@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "vexel-app-v5";
+const CACHE_NAME = "vexel-app-v6";
 
 const APP_SHELL = [
   "/",
