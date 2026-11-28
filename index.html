@@ -903,6 +903,7 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visib
   let isIncognito = false;
   let recognition = null;
   let isRecording = false;
+  let voiceStartPending = false;
   let voiceTimerHandle = null;
   let voiceHideHandle = null;
   let voiceStartedAt = 0;
@@ -1433,6 +1434,7 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visib
       recognition.lang = navigator.language || 'en-US';
 
       recognition.onstart = () => {
+        voiceStartPending = false;
         isRecording = true;
         voiceStartedAt = Date.now();
         voiceStatus.hidden = false;
@@ -1463,10 +1465,10 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visib
         promptInput.value = [voiceBaseText, finalText, interimText].filter(Boolean).join(' ');
         promptInput.dispatchEvent(new Event('input', { bubbles: true }));
         voiceStatusText.textContent = interimText ? 'Hearing you…' : 'Listening…';
-        promptInput.focus();
       };
 
       recognition.onerror = (event) => {
+        voiceStartPending = false;
         const messages = {
           'not-allowed': 'Microphone permission is blocked. Allow microphone access for Vexel in browser settings.',
           'service-not-allowed': 'The browser speech service is unavailable. Try Chrome or check your connection.',
@@ -1481,6 +1483,7 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visib
       };
 
       recognition.onend = () => {
+        voiceStartPending = false;
         const message = voiceErrorMessage ||
           (voiceFinalTranscript.trim() ? 'Voice added to your message' : 'Voice typing stopped');
         stopRecordingUI(message);
@@ -1506,6 +1509,7 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visib
       stopVoiceInput();
       return;
     }
+    if (voiceStartPending) return;
     if (!recognition) {
       voiceStatus.hidden = false;
       voiceStatus.classList.add('is-message');
@@ -1529,8 +1533,10 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visib
     clearTimeout(voiceHideHandle);
 
     try {
+      voiceStartPending = true;
       recognition.start();
     } catch (error) {
+      voiceStartPending = false;
       console.error('Voice recognition could not start:', error);
       const message = error?.name === 'NotAllowedError'
         ? 'Microphone permission is blocked. Allow microphone access for Vexel.'
@@ -1540,7 +1546,14 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visib
   }
 
   function stopVoiceInput() {
-    if (!recognition || !isRecording) return;
+    if (!recognition) return;
+    if (voiceStartPending && !isRecording) {
+      voiceStartPending = false;
+      try { recognition.abort(); } catch {}
+      stopRecordingUI('Voice typing stopped');
+      return;
+    }
+    if (!isRecording) return;
     voiceErrorMessage = voiceFinalTranscript.trim()
       ? 'Voice added to your message'
       : 'Voice typing stopped';
