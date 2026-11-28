@@ -434,8 +434,225 @@ body.modal-open { overflow:hidden; }
   .legal-consent input { margin-top:3px;accent-color:var(--accent);flex:0 0 auto; }
   .legal-consent a { color:#b8afff;text-decoration:underline;text-underline-offset:2px; }
   @media (max-width:768px) { .install-banner { left:12px;right:12px;bottom:calc(12px + var(--safe-bottom));width:auto; } }
+
+/* Vexel conversation-first interface refresh */
+:root {
+  --bg: #212121;
+  --surface: #171717;
+  --surface-2: #2b2b2b;
+  --surface-3: #363636;
+  --surface-soft: rgba(255,255,255,.045);
+  --border: rgba(255,255,255,.075);
+  --border-strong: rgba(255,255,255,.13);
+  --text: #f7f7f8;
+  --text-2: #c8c8ce;
+  --muted: #96969e;
+  --accent: #8b7cf6;
+  --accent-2: #b1a6ff;
+  --composer-radius: 26px;
+  --content-max: 820px;
+  --composer-max: 820px;
+}
+body.light-mode {
+  --bg: #ffffff;
+  --surface: #f7f7f8;
+  --surface-2: #f0f0f2;
+  --surface-3: #e7e7eb;
+  --surface-soft: rgba(0,0,0,.025);
+  --border: rgba(0,0,0,.075);
+  --border-strong: rgba(0,0,0,.13);
+  --text: #202123;
+  --text-2: #4d4e56;
+  --muted: #777982;
+  --accent: #6859dd;
+  --accent-2: #5144bd;
+}
+.app-shell, .main-area { background:var(--bg); }
+.sidebar {
+  background:var(--surface);
+  border-right-color:var(--border);
+}
+.sidebar-header { padding-left:12px; padding-right:12px; }
+.brand { gap:10px; font-size:15px; }
+.brand-mark {
+  width:29px; height:29px; border-radius:9px;
+  box-shadow:0 5px 18px rgba(139,124,246,.25);
+}
+.new-chat-btn {
+  min-height:42px; margin-top:13px; border-radius:12px;
+  border-color:var(--border); background:rgba(255,255,255,.025);
+  font-weight:600;
+}
+body.light-mode .new-chat-btn { background:rgba(0,0,0,.018); }
+.new-chat-btn:hover { background:var(--surface-2); }
+.chat-list { padding:0 8px 10px; }
+.chat-list-item { min-height:40px; border-radius:10px; padding-left:11px; }
+.chat-list-item.active { background:var(--surface-2); }
+.header {
+  border-bottom:1px solid var(--border);
+  padding-left:20px; padding-right:20px;
+  background:color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter:blur(14px);
+}
+.header h1 { font-size:15px; font-weight:700; letter-spacing:-.02em; }
+.header-actions { gap:5px; }
+.icon-btn { border-radius:10px; }
+.messages {
+  padding-top:22px;
+  padding-bottom:178px;
+  scroll-padding-bottom:190px;
+}
+.message-column { width:min(100%, var(--content-max)); }
+.message { font-size:15.5px; line-height:1.72; }
+.message.user {
+  max-width:min(82%, 720px);
+  padding:11px 16px;
+  border-radius:20px;
+  background:var(--surface-2);
+  border:1px solid var(--border);
+}
+.message.assistant { padding:0 3px; margin-bottom:32px; }
+.message pre { border-radius:13px; border-color:var(--border-strong); }
+.message-actions { opacity:.72; }
+.message-actions button { border-radius:9px; }
+.empty-state { min-height:min(66vh, 680px); padding:28px 0 42px; }
+.empty-card { width:min(100%, 600px); }
+.empty-mark { width:48px; height:48px; border-radius:15px; margin-bottom:17px; }
+.empty-card h2 { font-size:clamp(25px, 4vw, 32px); font-weight:650; letter-spacing:-.04em; }
+.empty-card p { font-size:14px; max-width:450px; margin:0 auto; }
+.empty-primary { border-radius:11px; }
+.input-wrapper {
+  padding:0 18px calc(13px + var(--safe-bottom));
+  background:linear-gradient(to top, var(--bg) 72%, color-mix(in srgb, var(--bg) 0%, transparent));
+}
+.composer-shell { width:min(100%, var(--composer-max)); }
+.image-previews { padding:0 3px 9px; }
+.input-area {
+  align-items:flex-end; gap:7px; padding:8px 9px;
+  border-radius:27px;
+  background:var(--surface);
+  border:1px solid var(--border-strong);
+  box-shadow:0 12px 34px rgba(0,0,0,.17), 0 1px 0 rgba(255,255,255,.025) inset;
+  transition:border-color .16s ease, box-shadow .16s ease, background .16s ease;
+}
+.input-area:focus-within {
+  border-color:color-mix(in srgb, var(--accent) 52%, var(--border-strong));
+  box-shadow:0 12px 38px rgba(0,0,0,.19), 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.input-area textarea {
+  min-height:42px; max-height:190px; padding:10px 7px;
+  font-size:15px; line-height:1.5;
+}
+.tool-icon-btn, .send-btn { flex:0 0 40px; width:40px; height:40px; border-radius:50%; }
+.plus-toggle { color:var(--text-2); }
+.voice-toggle { border:0; background:transparent; color:var(--muted); }
+.voice-toggle:hover { background:var(--surface-2); color:var(--text); }
+.voice-toggle.is-recording {
+  color:#fff; background:#d94e5b;
+  box-shadow:0 0 0 4px rgba(217,78,91,.14);
+  animation:voicePulse 1.5s ease-in-out infinite;
+}
+.voice-toggle.is-recording:hover { background:#c63d4a; color:#fff; }
+@keyframes voicePulse {
+  0%,100% { box-shadow:0 0 0 3px rgba(217,78,91,.13); }
+  50% { box-shadow:0 0 0 7px rgba(217,78,91,.08); }
+}
+.voice-status {
+  display:flex; align-items:center; gap:9px;
+  width:max-content; max-width:100%;
+  min-height:34px; margin:0 0 8px 7px; padding:5px 9px;
+  border:1px solid rgba(217,78,91,.24);
+  border-radius:999px; background:color-mix(in srgb, var(--surface) 90%, #d94e5b 10%);
+  color:var(--text-2); font-size:12px;
+}
+.voice-status[hidden] { display:none !important; }
+.voice-live-dot {
+  width:7px; height:7px; flex:0 0 7px; border-radius:50%;
+  background:#e45a67; box-shadow:0 0 0 4px rgba(228,90,103,.13);
+  animation:voiceDot 1.25s ease-in-out infinite;
+}
+@keyframes voiceDot { 50% { opacity:.5; transform:scale(.82); } }
+.voice-status.is-message { border-color:var(--border); background:var(--surface); }
+.voice-status.is-message .voice-live-dot { background:var(--success); box-shadow:none; animation:none; }
+.voice-status-text { min-width:0; overflow-wrap:anywhere; }
+.voice-timer {
+  color:var(--text); font-variant-numeric:tabular-nums;
+  font-weight:700; letter-spacing:.02em;
+}
+.voice-stop-btn {
+  border:0; border-radius:999px; padding:5px 10px;
+  background:rgba(217,78,91,.15); color:var(--text);
+  font-size:11px; font-weight:700;
+}
+.voice-stop-btn:hover { background:rgba(217,78,91,.25); }
+.send-btn {
+  background:var(--text); color:var(--bg);
+  box-shadow:0 2px 8px rgba(0,0,0,.16);
+}
+.send-btn svg { transform:translate(1px,-1px); }
+.send-btn:disabled { opacity:.35; }
+.plus-menu {
+  left:calc(50% - min(100%, var(--composer-max))/2);
+  bottom:91px; border-radius:15px;
+  background:var(--surface); border-color:var(--border-strong);
+  box-shadow:0 22px 70px rgba(0,0,0,.34);
+  padding:7px;
+}
+.plus-menu-item { min-height:42px; border-radius:10px; font-size:13px; }
+.plus-menu-item .icon { border-radius:8px; }
+.footer-note { padding-top:9px; font-size:10px; }
+.account-menu { border-radius:14px; }
+.modal-box { border-radius:18px; }
+button, a, input, textarea { -webkit-tap-highlight-color:transparent; }
+button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible {
+  outline:2px solid var(--accent-2); outline-offset:2px;
+}
+@media (max-width:1000px) {
+  .header { padding-left:15px; padding-right:15px; }
+  .header-actions > .desktop-only { display:none; }
+  #themeHeaderBtn { display:grid !important; }
+}
+@media (max-width:768px) {
+  .header { min-height:calc(var(--header-h) + var(--safe-top)); padding-left:9px; padding-right:9px; }
+  .header-actions { gap:3px; }
+  .header-title { gap:5px; }
+  .header h1 { font-size:15px; }
+  .header-actions > .auth-link.desktop-only { display:none; }
+  .messages { padding:14px 13px calc(178px + var(--safe-bottom)); }
+  .message { font-size:15px; }
+  .message.user { max-width:91%; }
+  .message.assistant { margin-bottom:27px; }
+  .input-wrapper {
+    left:0; padding:0 9px calc(9px + var(--safe-bottom));
+    background:linear-gradient(to top, var(--bg) 82%, color-mix(in srgb, var(--bg) 0%, transparent));
+  }
+  .input-area { gap:4px; padding:6px 7px; border-radius:24px; }
+  .tool-icon-btn, .send-btn { flex-basis:37px; width:37px; height:37px; }
+  .input-area textarea { min-height:40px; padding:9px 4px; font-size:15px; }
+  .voice-status { margin-left:4px; }
+  .plus-menu { left:8px; bottom:88px; width:min(94vw,340px); }
+  .scroll-bottom-btn { bottom:108px; }
+  .message-actions { opacity:1; }
+  .empty-state { min-height:58vh; }
+  .empty-card h2 { font-size:26px; }
+}
+@media (max-width:420px) {
+  .header { padding-left:6px; padding-right:6px; }
+  .header-actions { gap:1px; }
+  #themeHeaderBtn { width:34px; height:34px; }
+  .header-profile { min-width:34px; }
+  .messages { padding-left:10px; padding-right:10px; }
+  .input-wrapper { padding-left:7px; padding-right:7px; }
+  .input-area { gap:2px; padding:5px; }
+  .tool-icon-btn, .send-btn { flex-basis:35px; width:35px; height:35px; }
+  .input-area textarea { font-size:14px; }
+  .voice-status { gap:7px; font-size:11px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .voice-toggle.is-recording, .voice-live-dot { animation:none !important; }
+}
+
 </style>
-  <link rel="stylesheet" href="/education.css" />
 </head>
 <body>
 <noscript><main style="max-width:760px;margin:40px auto;padding:20px;color:#f7f7f8;font:16px/1.6 system-ui"><h1>Vexel AI — Your Everyday AI Assistant</h1><p>Vexel is an AI chat assistant for writing, learning, brainstorming, coding, and exploring ideas. Enable JavaScript to use the interactive assistant.</p><p><a href="/terms.html">Terms of Service</a> · <a href="/privacy.html">Privacy Policy</a></p></main></noscript>
@@ -518,7 +735,7 @@ body.modal-open { overflow:hidden; }
       <div class="header-actions" id="authButtonsContainer">
         <a href="/signup.html" class="auth-link desktop-only" id="signupLink">Sign up</a>
         <a href="/login.html" class="auth-link desktop-only" id="loginLink">Log in</a>
-        <button class="icon-btn desktop-only" type="button" onclick="toggleTheme()" title="Switch theme" aria-label="Switch theme" id="themeHeaderBtn">
+        <button class="icon-btn" type="button" onclick="toggleTheme()" title="Switch theme" aria-label="Switch theme" id="themeHeaderBtn">
           <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M16.5 12a4.5 4.5 0 1 1-5.8-4.3A5.5 5.5 0 0 0 16.5 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         </button>
         <button class="icon-btn desktop-only" type="button" onclick="downloadChat()" title="Download chat" aria-label="Download chat">
@@ -546,11 +763,20 @@ body.modal-open { overflow:hidden; }
         <div class="image-previews" id="imagePreviews"></div>
         <input type="file" id="imageInput" accept="image/*" multiple hidden onchange="handleImageSelection(event)">
         <input type="file" id="pdfInput" accept="application/pdf" hidden onchange="handlePDFSelection(event)">
+        <div class="voice-status" id="voiceStatus" hidden aria-live="polite">
+          <span class="voice-live-dot" aria-hidden="true"></span>
+          <span class="voice-status-text" id="voiceStatusText">Listening…</span>
+          <span class="voice-timer" id="voiceTimer">00:00</span>
+          <button class="voice-stop-btn" id="voiceStopBtn" type="button" aria-label="Stop voice typing">Stop</button>
+        </div>
         <div class="input-area">
-          <button class="tool-icon-btn plus-toggle" id="plusToggle" type="button" onclick="togglePlusMenu()" aria-label="Open tools" aria-expanded="false">
+          <button class="tool-icon-btn plus-toggle" id="plusToggle" type="button" onclick="togglePlusMenu()" aria-label="Open attachments and tools" aria-expanded="false">
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
           </button>
           <textarea id="promptInput" rows="1" placeholder="Message Vexel…" aria-label="Message Vexel"></textarea>
+          <button class="tool-icon-btn voice-toggle" id="voiceToggleBtn" type="button" onclick="startVoiceInput()" aria-label="Start voice typing" title="Voice typing" aria-pressed="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-3 0h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
           <button id="sendBtn" class="send-btn" type="button" onclick="sendMessage()" aria-label="Send message">
             <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-5 16-3.5-6.5L4 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m11.5 13.5 8.5-9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
           </button>
@@ -558,7 +784,6 @@ body.modal-open { overflow:hidden; }
         <div class="plus-menu" id="plusMenu" role="menu" aria-label="Message tools">
           <button class="plus-menu-item" type="button" role="menuitem" onclick="document.getElementById('imageInput').click(); togglePlusMenu(false);"><span class="icon">↥</span><span>Images</span></button>
           <button class="plus-menu-item" type="button" role="menuitem" onclick="document.getElementById('pdfInput').click(); togglePlusMenu(false);"><span class="icon">▤</span><span>PDF</span></button>
-          <button class="plus-menu-item" id="micMenuItem" type="button" role="menuitem" onclick="startVoiceInput(); togglePlusMenu(false);" style="display:none;"><span class="icon">●</span><span>Voice</span></button>
           <button class="plus-menu-item" type="button" role="menuitem" onclick="openCamera(); togglePlusMenu(false);"><span class="icon">▣</span><span>Camera</span></button>
           <button class="plus-menu-item" type="button" role="menuitem" onclick="generateImage(); togglePlusMenu(false);"><span class="icon">✦</span><span>Create image</span></button>
         </div>
@@ -619,11 +844,15 @@ body.modal-open { overflow:hidden; }
   const supabaseClient = window.vexelSupabase;
   const messagesDiv = document.getElementById('messages');
   const promptInput = document.getElementById('promptInput');
+  const voiceToggleBtn = document.getElementById('voiceToggleBtn');
+  const voiceStatus = document.getElementById('voiceStatus');
+  const voiceStatusText = document.getElementById('voiceStatusText');
+  const voiceTimer = document.getElementById('voiceTimer');
+  const voiceStopBtn = document.getElementById('voiceStopBtn');
   const sendBtn = document.getElementById('sendBtn');
   const imagePreviewsContainer = document.getElementById('imagePreviews');
   const imageInput = document.getElementById('imageInput');
   const pdfInput = document.getElementById('pdfInput');
-  const micMenuItem = document.getElementById('micMenuItem');
   const chatListEl = document.getElementById('chatList');
   const sidebar = document.getElementById('sidebar');
   const menuToggle = document.getElementById('menuToggle');
@@ -674,6 +903,12 @@ body.modal-open { overflow:hidden; }
   let isIncognito = false;
   let recognition = null;
   let isRecording = false;
+  let voiceTimerHandle = null;
+  let voiceHideHandle = null;
+  let voiceStartedAt = 0;
+  let voiceBaseText = '';
+  let voiceFinalTranscript = '';
+  let voiceErrorMessage = '';
   let currentCropIndex = null;
   let cropper = null;
   let cameraStream = null;
@@ -775,22 +1010,9 @@ body.modal-open { overflow:hidden; }
       if (!isIncognito && activeChatId) saveDraft(activeChatId);
     });
 
-    if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      recognition = new SpeechRecognition();
-      recognition.continuous = false;
-      recognition.interimResults = false;
-      recognition.lang = 'en-US';
-      recognition.onresult = event => {
-        promptInput.value = `${promptInput.value}${promptInput.value ? ' ' : ''}${event.results[0][0].transcript}`;
-        promptInput.dispatchEvent(new Event('input'));
-        promptInput.focus();
-        stopRecordingUI();
-      };
-      recognition.onerror = () => stopRecordingUI();
-      recognition.onend = () => stopRecordingUI();
-      micMenuItem.style.display = 'flex';
-    }
+    setupVoiceRecognition();
+    voiceToggleBtn?.addEventListener('click', startVoiceInput);
+    voiceStopBtn?.addEventListener('click', stopVoiceInput);
 
     messagesDiv.addEventListener('click', (e) => {
       const image = e.target.closest('.chat-img');
@@ -972,7 +1194,7 @@ body.modal-open { overflow:hidden; }
     column.className = 'message-column';
     const state = document.createElement('div');
     state.className = 'empty-state';
-    state.innerHTML = `<div class="empty-card"><div class="empty-mark">V</div><h2>${guest ? 'Welcome to Vexel' : 'Start a new chat'}</h2><p>${guest ? 'Ask a question to try Vexel. Sign in or create an account to keep your conversations synced to your account.' : 'Your conversations will appear here as you use Vexel.'}</p><div class="empty-actions"><button class="empty-primary" type="button" onclick="createNewChat(true)">New chat</button></div></div>`;
+    state.innerHTML = `<div class="empty-card"><div class="empty-mark">V</div><h2>${guest ? 'Welcome to Vexel' : 'What can I help with?'}</h2><p>${guest ? 'Ask anything. Sign in to keep your conversations synced across devices.' : 'Ask a question, explore an idea, or get help with something you are working on.'}</p><div class="empty-actions"><button class="empty-primary" type="button" onclick="createNewChat(true)">New chat</button></div></div>`;
     column.appendChild(state);
     messagesDiv.appendChild(column);
     if (scrollBottomBtn) messagesDiv.appendChild(scrollBottomBtn);
@@ -1194,18 +1416,164 @@ body.modal-open { overflow:hidden; }
     pdfInput.value = '';
   }
 
-  function startVoiceInput() {
-    if (!recognition) return;
-    if (isRecording) { recognition.stop(); return; }
-    isRecording = true;
-    micMenuItem.querySelector('.icon').textContent = '🎙️';
-    recognition.start();
+  function setupVoiceRecognition() {
+    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!voiceToggleBtn) return;
+
+    if (!SpeechRecognitionAPI) {
+      voiceToggleBtn.title = 'Voice typing is not supported by this browser. Try Chrome.';
+      return;
+    }
+
+    try {
+      recognition = new SpeechRecognitionAPI();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+      recognition.lang = navigator.language || 'en-US';
+
+      recognition.onstart = () => {
+        isRecording = true;
+        voiceStartedAt = Date.now();
+        voiceStatus.hidden = false;
+        voiceStatus.classList.remove('is-message');
+        voiceStatusText.textContent = 'Listening…';
+        voiceTimer.hidden = false;
+        voiceTimer.textContent = '00:00';
+        voiceToggleBtn.classList.add('is-recording');
+        voiceToggleBtn.setAttribute('aria-pressed', 'true');
+        voiceToggleBtn.setAttribute('aria-label', 'Stop voice typing');
+        voiceToggleBtn.title = 'Stop voice typing';
+        clearTimeout(voiceHideHandle);
+        clearInterval(voiceTimerHandle);
+        voiceTimerHandle = window.setInterval(updateVoiceTimer, 250);
+      };
+
+      recognition.onresult = (event) => {
+        let interimTranscript = '';
+        for (let index = event.resultIndex || 0; index < event.results.length; index++) {
+          const result = event.results[index];
+          const transcript = result?.[0]?.transcript || '';
+          if (result.isFinal && transcript) voiceFinalTranscript += transcript.trim() + ' ';
+          else interimTranscript += transcript;
+        }
+
+        const finalText = voiceFinalTranscript.trim();
+        const interimText = interimTranscript.trim();
+        promptInput.value = [voiceBaseText, finalText, interimText].filter(Boolean).join(' ');
+        promptInput.dispatchEvent(new Event('input', { bubbles: true }));
+        voiceStatusText.textContent = interimText ? 'Hearing you…' : 'Listening…';
+        promptInput.focus();
+      };
+
+      recognition.onerror = (event) => {
+        const messages = {
+          'not-allowed': 'Microphone permission is blocked. Allow microphone access for Vexel in browser settings.',
+          'service-not-allowed': 'The browser speech service is unavailable. Try Chrome or check your connection.',
+          'audio-capture': 'No microphone was detected. Check your device microphone.',
+          'network': 'Voice recognition could not connect. Check your internet connection.',
+          'no-speech': 'No speech detected. Tap the microphone and try again.',
+          'language-not-supported': 'This browser does not support the selected recognition language.',
+          'aborted': 'Voice typing stopped.'
+        };
+        voiceErrorMessage = messages[event?.error] || 'Voice typing could not start. Check microphone permission and try again.';
+        stopRecordingUI(voiceErrorMessage);
+      };
+
+      recognition.onend = () => {
+        const message = voiceErrorMessage ||
+          (voiceFinalTranscript.trim() ? 'Voice added to your message' : 'Voice typing stopped');
+        stopRecordingUI(message);
+        voiceErrorMessage = '';
+      };
+    } catch (error) {
+      recognition = null;
+      console.error('Voice recognition initialization failed:', error);
+      voiceToggleBtn.title = 'Voice typing is unavailable in this browser.';
+    }
   }
 
-  function stopRecordingUI() {
+  function updateVoiceTimer() {
+    if (!isRecording || !voiceTimer) return;
+    const elapsedSeconds = Math.max(0, Math.floor((Date.now() - voiceStartedAt) / 1000));
+    const minutes = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+    const seconds = String(elapsedSeconds % 60).padStart(2, '0');
+    voiceTimer.textContent = minutes + ':' + seconds;
+  }
+
+  function startVoiceInput() {
+    if (isRecording) {
+      stopVoiceInput();
+      return;
+    }
+    if (!recognition) {
+      voiceStatus.hidden = false;
+      voiceStatus.classList.add('is-message');
+      voiceStatusText.textContent = 'Voice typing is not supported here. Try Chrome and allow microphone access.';
+      voiceTimer.hidden = true;
+      voiceStopBtn.hidden = true;
+      clearTimeout(voiceHideHandle);
+      voiceHideHandle = window.setTimeout(() => { voiceStatus.hidden = true; }, 6500);
+      return;
+    }
+
+    voiceErrorMessage = '';
+    voiceBaseText = promptInput.value.trimEnd();
+    voiceFinalTranscript = '';
+    voiceStatus.hidden = false;
+    voiceStatus.classList.remove('is-message');
+    voiceStatusText.textContent = 'Starting microphone…';
+    voiceTimer.hidden = false;
+    voiceTimer.textContent = '00:00';
+    voiceStopBtn.hidden = false;
+    clearTimeout(voiceHideHandle);
+
+    try {
+      recognition.start();
+    } catch (error) {
+      console.error('Voice recognition could not start:', error);
+      const message = error?.name === 'NotAllowedError'
+        ? 'Microphone permission is blocked. Allow microphone access for Vexel.'
+        : 'Voice typing could not start. Wait a moment and try again.';
+      stopRecordingUI(message);
+    }
+  }
+
+  function stopVoiceInput() {
+    if (!recognition || !isRecording) return;
+    voiceErrorMessage = voiceFinalTranscript.trim()
+      ? 'Voice added to your message'
+      : 'Voice typing stopped';
+    try {
+      recognition.stop();
+    } catch (error) {
+      console.warn('Voice recognition stop failed:', error);
+      stopRecordingUI(voiceErrorMessage);
+    }
+  }
+
+  function stopRecordingUI(message = 'Voice typing stopped') {
     isRecording = false;
-    const el = document.getElementById('micMenuItem');
-    if (el) el.querySelector('.icon').textContent = '🎤';
+    clearInterval(voiceTimerHandle);
+    voiceTimerHandle = null;
+    if (voiceToggleBtn) {
+      voiceToggleBtn.classList.remove('is-recording');
+      voiceToggleBtn.setAttribute('aria-pressed', 'false');
+      voiceToggleBtn.setAttribute('aria-label', 'Start voice typing');
+      voiceToggleBtn.title = 'Voice typing';
+    }
+    if (!voiceStatus || !voiceStatusText) return;
+
+    voiceStatus.hidden = false;
+    voiceStatus.classList.add('is-message');
+    voiceStatusText.textContent = message;
+    if (voiceTimer) voiceTimer.hidden = true;
+    if (voiceStopBtn) voiceStopBtn.hidden = true;
+    clearTimeout(voiceHideHandle);
+    voiceHideHandle = window.setTimeout(() => {
+      if (!isRecording) voiceStatus.hidden = true;
+    }, 3600);
+    promptInput?.focus();
   }
 
   async function openCamera() {
@@ -1590,8 +1958,24 @@ body.modal-open { overflow:hidden; }
   }
   async function clearCurrentChat(){if(isWaiting||!activeChatId)return;if(!confirm('Clear this conversation?'))return;chatHistory=[];const chat=getChatById(activeChatId);if(chat){chat.messages=[];chat.updatedAt=Date.now();try{await queueCloudSave(activeChatId);}catch(error){console.error('Clear chat error:',error);alert('The chat could not be cleared.');return;}}clearDraftUI();renderAllMessages();renderChatList();}
   function toggleFeedback(type,button){const key=feedbackStorageKey();if(!key||!activeChatId||isIncognito)return;let feedback={};try{feedback=JSON.parse(localStorage.getItem(key)||'{}');}catch{feedback={};}const assistantNodes=[...messagesDiv.querySelectorAll('.message.assistant')];const index=assistantNodes.indexOf(button.closest('.message.assistant'));const feedbackKey=`${activeChatId}:${index}`;feedback[feedbackKey]=feedback[feedbackKey]===type?null:type;localStorage.setItem(key,JSON.stringify(feedback));button.classList.toggle(type==='like'?'liked':'disliked',feedback[feedbackKey]===type);const sibling=type==='like'?button.nextElementSibling:button.previousElementSibling;sibling?.classList.remove(type==='like'?'disliked':'liked');}
-  function toggleTheme(){document.body.classList.toggle('light-mode');const theme=document.body.classList.contains('light-mode')?'light':'dark';localStorage.setItem('vexel_theme',theme);updateThemeIcon();}
-  function updateThemeIcon(){const light=document.body.classList.contains('light-mode');const button=document.getElementById('themeHeaderBtn');if(button)button.setAttribute('aria-label',light?'Switch to dark theme':'Switch to light theme');const label=document.getElementById('themeMenuLabel');if(label)label.textContent=light?'Use dark theme':'Use light theme';}
+  function toggleTheme(){
+    document.body.classList.toggle('light-mode');
+    const theme = document.body.classList.contains('light-mode') ? 'light' : 'dark';
+    try { localStorage.setItem('vexel_theme', theme); } catch (error) { console.warn('Theme preference could not be saved:', error); }
+    updateThemeIcon();
+  }
+  function updateThemeIcon(){
+    const light = document.body.classList.contains('light-mode');
+    const button = document.getElementById('themeHeaderBtn');
+    if (button) {
+      button.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
+      button.title = light ? 'Switch to dark theme' : 'Switch to light theme';
+    }
+    const label = document.getElementById('themeMenuLabel');
+    if (label) label.textContent = light ? 'Use dark theme' : 'Use light theme';
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.setAttribute('content', light ? '#ffffff' : '#171717');
+  }
   (function(){if(localStorage.getItem('vexel_theme')==='light')document.body.classList.add('light-mode');updateThemeIcon();})();
 
   (() => {
@@ -1796,6 +2180,5 @@ body.modal-open { overflow:hidden; }
   }
 </script>
 
-<script src="/education.js"></script>
 </body>
 </html>
