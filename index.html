@@ -997,21 +997,33 @@ body.modal-open { overflow:hidden; }
   }
   async function createNewChat(switchTo = true) {
     if (isIncognito) { chatHistory = []; activeChatId = null; renderAllMessages(); clearDraftUI(); return; }
-    if (!currentUser) {
-      activeChatId = `guest-${crypto.randomUUID ? crypto.randomUUID() : Date.now()}`;
-      chatHistory = [];
-      renderAllMessages();
-      clearDraftUI();
-      return;
-    }
-    if (!dbReady) { renderSystemError('Cloud chat history is not ready. Run the Supabase migration supplied with this project.'); return; }
+
+    // Create the conversation in the UI immediately. AI generation must not wait
+    // for Supabase chat-history writes to finish or it can appear to hang forever.
     const id = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
     const newChat = { id, title:'New Chat', createdAt:Date.now(), updatedAt:Date.now(), messages:[], lockHash:null };
-    const { error } = await supabaseClient.from('vexel_chats').insert(mapChatForDb(newChat));
-    if (error) { console.error('Create chat error:', error); renderSystemError('Vexel could not create this chat. Please try again.'); return; }
     allChats.unshift(newChat);
-    if (switchTo) await switchToChat(id, false);
-    renderChatList();
+
+    if (switchTo) {
+      await switchToChat(id, false);
+    } else {
+      renderChatList();
+    }
+
+    // Guest chats and temporarily unavailable cloud history remain usable locally.
+    if (!currentUser || !dbReady || !supabaseClient) return id;
+
+    // Persist in the background. A failed initial insert is logged, but never blocks
+    // sending the first message; the normal upsert save can retry after generation.
+    Promise.resolve(
+      supabaseClient.from('vexel_chats').insert(mapChatForDb(newChat))
+    ).then(({ error }) => {
+      if (error) console.error('Create chat sync error:', error);
+    }).catch((error) => {
+      console.error('Create chat sync error:', error);
+    });
+
+    return id;
   }
   async function switchToChat(chatId, persistFirst = true) {
     if (!getChatById(chatId)) return;
@@ -1433,7 +1445,9 @@ body.modal-open { overflow:hidden; }
     const regeneratingCommittedTurn = Boolean(regenerating && lastTurnCommitted);
 
     if (!regenerating && !activeChatId && !isIncognito) {
-      await createNewChat(true);
+      // createNewChat switches to the local chat before starting its background
+      // cloud insert, so the AI request can begin without waiting on Supabase.
+      void createNewChat(true);
       if (!activeChatId) return;
     }
 
@@ -1485,11 +1499,19 @@ body.modal-open { overflow:hidden; }
         }))
       };
 
-      const res = await fetch('/api/gemini', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
+      const requestController = new AbortController();
+      const requestTimeout = setTimeout(() => requestController.abort(), 55000);
+      let res;
+      try {
+        res = await fetch('/api/gemini', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: requestController.signal
+        });
+      } finally {
+        clearTimeout(requestTimeout);
+      }
       const data = await res.json().catch(() => ({
         error: { message: 'The AI returned an invalid response. Please try again.' }
       }));
@@ -1532,9 +1554,11 @@ body.modal-open { overflow:hidden; }
     } catch (error) {
       console.error('Send message error:', error);
       removeTyping();
-      const message = error?.message?.toLowerCase().includes('network')
-        ? 'Network error. Check your connection and try again.'
-        : 'Vexel could not complete that request. Please try again.';
+      const message = error?.name === 'AbortError'
+        ? 'Vexel timed out while waiting for the AI provider. Your message is still available—please try again.'
+        : (error?.message?.toLowerCase().includes('network')
+          ? 'Network error. Check your connection and try again.'
+          : 'Vexel could not complete that request. Please try again.');
       renderMessage('assistant', escapeHtml(message), null, true, false);
     } finally {
       isWaiting = false;
