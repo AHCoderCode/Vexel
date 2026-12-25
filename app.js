@@ -40,6 +40,37 @@
     return window.sha256(value);
   }
 
+  async function ensureSupabaseClient() {
+    if (window.vexelSupabase) {
+      supabaseClient = window.vexelSupabase;
+      return supabaseClient;
+    }
+    await loadScriptOnce('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0', () => Boolean(window.supabase?.createClient));
+    await loadScriptOnce('/supabaseClient.js', () => Boolean(window.vexelSupabase));
+    supabaseClient = window.vexelSupabase;
+    if (!supabaseClient) throw new Error('Supabase client did not initialize.');
+    return supabaseClient;
+  }
+
+  async function runCloudQuery(query, timeoutMs = 1500) {
+    const controller = new AbortController();
+    let timer;
+    try {
+      const request = query.abortSignal(controller.signal);
+      const deadline = new Promise((resolve, reject) => {
+        timer = window.setTimeout(() => {
+          controller.abort();
+          const error = new Error('Cloud history request timed out.');
+          error.name = 'TimeoutError';
+          reject(error);
+        }, timeoutMs);
+      });
+      return await Promise.race([Promise.resolve(request), deadline]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function loadMathRenderer(target) {
     try {
       await loadStyleOnce('https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css');
@@ -51,7 +82,7 @@
     }
   }
 
-  const supabaseClient = window.vexelSupabase;
+  let supabaseClient = window.vexelSupabase || null;
   const messagesDiv = document.getElementById('messages');
   const promptInput = document.getElementById('promptInput');
   const voiceToggleBtn = document.getElementById('voiceToggleBtn');
@@ -151,42 +182,57 @@
     appShell.setAttribute('aria-hidden', 'false');
     updateAuthUI();
 
+    if (!currentUser) {
+      allChats = [];
+      activeChatId = null;
+      chatHistory = [];
+      renderEmptyState(true);
+      renderChatList();
+      updateLockButtonState();
+      updateResponsiveLayout();
+      appInitialized = true;
+      appLoading.hidden = true;
+      return;
+    }
+
     try {
-      if (!supabaseClient) throw new Error('Supabase failed to initialize.');
       await loadAllChats();
       if (token !== initToken) return;
+      const storedId = localStorage.getItem(activeChatStorageKey());
+      activeChatId = storedId && allChats.some(c => c.id === storedId)
+        ? storedId
+        : (allChats[0]?.id || null);
 
-      if (currentUser) {
-        const storedId = localStorage.getItem(activeChatStorageKey());
-        activeChatId = storedId && allChats.some(c => c.id === storedId) ? storedId : (allChats[0]?.id || null);
-        if (activeChatId) localStorage.setItem(activeChatStorageKey(), activeChatId);
+      if (activeChatId) {
+        localStorage.setItem(activeChatStorageKey(), activeChatId);
         chatHistory = [];
-        if (activeChatId) await loadActiveChat();
-        else renderEmptyState();
+        void loadActiveChat();
       } else {
-        activeChatId = null;
         chatHistory = [];
-        renderEmptyState(true);
+        renderEmptyState(false);
       }
 
       renderChatList();
       updateLockButtonState();
-      clearDraftUI();
       if (activeChatId) loadDraft(activeChatId);
       updateResponsiveLayout();
+      headerSubtitle.textContent = 'AI assistant';
     } catch (error) {
-      console.error('Vexel initialization error:', error);
-      dbReady = false;
+      if (token !== initToken) return;
+      console.warn('Cloud history is temporarily unavailable:', error);
       allChats = [];
       activeChatId = null;
       chatHistory = [];
-      renderSystemError('Chat history is unavailable right now. Your account is still signed in, but cloud history could not be loaded.');
+      renderEmptyState(false);
+      renderChatList();
+      updateLockButtonState();
+      headerSubtitle.textContent = 'History reconnecting';
+      showCloudNotice('Your workspace is ready. Cloud chat history is reconnecting.');
     } finally {
       if (token === initToken) {
         appInitialized = true;
         appLoading.hidden = true;
-        // Never open the mobile keyboard automatically during initial page load.
-        if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) promptInput.focus();
+        updateResponsiveLayout();
       }
     }
   }
@@ -238,22 +284,58 @@
     document.addEventListener('click', handleGlobalPointerDown);
     document.addEventListener('keydown', handleGlobalKeydown);
 
-    if (!supabaseClient) {
-      appLoading.hidden = true;
-      renderSystemError('Supabase failed to initialize. Refresh the page and try again.');
-      return;
-    }
+    appShell.setAttribute('aria-hidden', 'false');
+    appLoading.hidden = true;
+    appInitialized = true;
+    renderEmptyState(true);
+    updateAuthUI();
 
-    const { data, error } = await supabaseClient.auth.getSession();
-    if (error) console.error('Session load error:', error);
-    await initializeApp(data?.session || null);
+    let initialSessionApplied = false;
+    const applyInitialSession = (session) => {
+      if (initialSessionApplied) return;
+      initialSessionApplied = true;
+      void initializeApp(session || null);
+    };
 
-    supabaseClient.auth.onAuthStateChange(async (event, session) => {
+    void (async () => {
+      try {
+        await ensureSupabaseClient();
+        const sessionRequest = supabaseClient.auth.getSession().then(({ data, error }) => {
+          if (error) throw error;
+          return data?.session || null;
+        });
+        const sessionResult = await Promise.race([
+          sessionRequest.then(session => ({ session, timedOut:false })),
+          new Promise(resolve => window.setTimeout(() => resolve({ timedOut:true }), 650))
+        ]);
+        if (sessionResult.timedOut) {
+          sessionRequest.then(applyInitialSession).catch(error => {
+            console.warn('Session restore failed:', error);
+            applyInitialSession(null);
+          });
+        } else {
+          applyInitialSession(sessionResult.session);
+        }
+      } catch (error) {
+        console.warn('Cloud services are unavailable; keeping the local workspace available:', error);
+        showCloudNotice('Cloud sync is reconnecting. Your workspace is still available.');
+      }
+    })();
+
+    supabaseClient?.auth?.onAuthStateChange(async (event, session) => {
       if (event === 'TOKEN_REFRESHED') {
         currentSession = session;
         return;
       }
-      if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') return;
+      if (event === 'INITIAL_SESSION') {
+        applyInitialSession(session);
+        return;
+      }
+      if (event === 'SIGNED_IN') {
+        initialSessionApplied = true;
+        void initializeApp(session);
+        return;
+      }
       if (event === 'SIGNED_OUT') {
         initToken++;
         activeChatLoadToken++;
@@ -366,7 +448,13 @@
   }
   async function loadAllChats() {
     if (!currentUser) { allChats = []; return; }
-    const { data, error } = await supabaseClient.from('vexel_chats').select('id,title,lock_hash,created_at,updated_at').eq('user_id', currentUser.id).order('updated_at', { ascending:false });
+    const { data, error } = await runCloudQuery(
+      supabaseClient.from('vexel_chats')
+        .select('id,title,lock_hash,created_at,updated_at')
+        .eq('user_id', currentUser.id)
+        .order('updated_at', { ascending:false }),
+      1400
+    );
     if (error) {
       console.error('Chat history load error:', error);
       throw error;
@@ -381,7 +469,10 @@
       const chat = getChatById(chatId);
       if (!chat) return;
       const snapshot = mapChatForDb({ ...chat, messages: typeof structuredClone === 'function' ? structuredClone(chat.messages) : JSON.parse(JSON.stringify(chat.messages)) });
-      const { error } = await supabaseClient.from('vexel_chats').upsert(snapshot, { onConflict:'id' });
+      const { error } = await runCloudQuery(
+        supabaseClient.from('vexel_chats').upsert(snapshot, { onConflict:'id' }),
+        1800
+      );
       if (error) throw error;
     });
     saveQueues.set(chatId, next.finally(() => { if (saveQueues.get(chatId) === next) saveQueues.delete(chatId); }));
@@ -421,6 +512,21 @@
     promptInput.focus();
   }
 
+  function showCloudNotice(message) {
+    let notice = document.getElementById('cloudNotice');
+    if (!notice) {
+      notice = document.createElement('div');
+      notice.id = 'cloudNotice';
+      notice.className = 'cloud-notice';
+      notice.setAttribute('role', 'status');
+      document.getElementById('mainHeader')?.insertAdjacentElement('afterend', notice);
+    }
+    notice.textContent = message;
+    notice.hidden = false;
+    clearTimeout(showCloudNotice.timeout);
+    showCloudNotice.timeout = window.setTimeout(() => { notice.hidden = true; }, 6500);
+  }
+
   function renderSystemError(message) {
     messagesDiv.innerHTML = '';
     const column = document.createElement('div');
@@ -432,7 +538,14 @@
   async function loadChatMessages(chatId) {
     const chat = getChatById(chatId);
     if (!chat || chat.messagesLoaded || !currentUser || !dbReady) return;
-    const { data, error } = await supabaseClient.from('vexel_chats').select('messages').eq('id', chatId).eq('user_id', currentUser.id).maybeSingle();
+    const { data, error } = await runCloudQuery(
+      supabaseClient.from('vexel_chats')
+        .select('messages')
+        .eq('id', chatId)
+        .eq('user_id', currentUser.id)
+        .maybeSingle(),
+      1500
+    );
     if (error) throw error;
     chat.messages = Array.isArray(data?.messages) ? data.messages : [];
     chat.messagesLoaded = true;
@@ -503,7 +616,9 @@
     if (!getChatById(chatId)) return;
     if (isIncognito) toggleIncognito(false);
     const previousId = activeChatId;
-    if (persistFirst && previousId && previousId !== chatId) await saveCurrentChat(previousId);
+    if (persistFirst && previousId && previousId !== chatId) {
+      void saveCurrentChat(previousId).catch(error => console.warn('Background chat save failed:', error));
+    }
     if (previousId && previousId !== chatId) unlockedChats.delete(previousId);
     activeChatId = chatId;
     if (currentUser) localStorage.setItem(activeChatStorageKey(), chatId);
@@ -1220,7 +1335,7 @@
           chatHistory.pop();
           const chat = getChatById(activeChatId);
           if (chat) chat.messages = chatHistory;
-          await queueCloudSave(activeChatId);
+          void queueCloudSave(activeChatId).catch(error => console.warn('Background chat save failed:', error));
         }
         // Remove the most recent assistant response/error from the visual thread.
         messagesDiv.querySelector('.message.assistant:last-of-type')?.remove();
