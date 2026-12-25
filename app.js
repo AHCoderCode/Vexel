@@ -300,6 +300,40 @@
     void (async () => {
       try {
         await ensureSupabaseClient();
+      supabaseClient.auth.onAuthStateChange(async (event, session) => {
+        if (event === 'TOKEN_REFRESHED') {
+          currentSession = session;
+          return;
+        }
+        if (event === 'INITIAL_SESSION') {
+          applyInitialSession(session);
+          return;
+        }
+        if (event === 'SIGNED_IN') {
+          initialSessionApplied = true;
+          void initializeApp(session);
+          return;
+        }
+        if (event === 'SIGNED_OUT') {
+          initToken++;
+          activeChatLoadToken++;
+          currentUser = null;
+          currentSession = null;
+          allChats = [];
+          activeChatId = null;
+          chatHistory = [];
+          selectedChats.clear();
+          unlockedChats.clear();
+          isBulkMode = false;
+          isIncognito = false;
+          renderChatList();
+          updateAuthUI();
+          renderEmptyState(true);
+        } else if (event === 'USER_UPDATED') {
+          currentUser = session?.user || currentUser;
+          updateAuthUI();
+        }
+      });
         const sessionRequest = supabaseClient.auth.getSession().then(({ data, error }) => {
           if (error) throw error;
           return data?.session || null;
@@ -322,40 +356,7 @@
       }
     })();
 
-    supabaseClient?.auth?.onAuthStateChange(async (event, session) => {
-      if (event === 'TOKEN_REFRESHED') {
-        currentSession = session;
-        return;
-      }
-      if (event === 'INITIAL_SESSION') {
-        applyInitialSession(session);
-        return;
-      }
-      if (event === 'SIGNED_IN') {
-        initialSessionApplied = true;
-        void initializeApp(session);
-        return;
-      }
-      if (event === 'SIGNED_OUT') {
-        initToken++;
-        activeChatLoadToken++;
-        currentUser = null;
-        currentSession = null;
-        allChats = [];
-        activeChatId = null;
-        chatHistory = [];
-        selectedChats.clear();
-        unlockedChats.clear();
-        isBulkMode = false;
-        isIncognito = false;
-        renderChatList();
-        updateAuthUI();
-        renderEmptyState(true);
-      } else if (event === 'USER_UPDATED') {
-        currentUser = session?.user || currentUser;
-        updateAuthUI();
-      }
-    });
+
   });
 
   function handleGlobalPointerDown(event) {
@@ -494,13 +495,39 @@
     const chat = getChatById(chatId);
     return Boolean(chat?.lockHash && !unlockedChats.has(chatId));
   }
+  function buildEmptyStateMarkup(guest = false) {
+    return `<div class="empty-card">
+      <div class="hero-layout">
+        <div class="hero-copy">
+          <div class="hero-kicker"><span></span> A NEW KIND OF AI WORKSPACE</div>
+          <h2>${guest ? 'Meet your new space for bigger ideas.' : 'Make room for your next big idea.'}</h2>
+          <p>${guest ? 'Think clearly, create boldly, and turn your questions into momentum.' : 'One conversation can become a plan, a product, a breakthrough, or a better way forward.'}</p>
+          <div class="hero-capabilities"><span><i>✳</i> THINK</span><span><i>⌘</i> BUILD</span><span><i>✧</i> CREATE</span></div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-halo halo-one"></div><div class="hero-halo halo-two"></div>
+          <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-orbit orbit-three"></div>
+          <div class="hero-core"><div class="hero-core-shine"></div><span>V</span></div>
+          <div class="hero-spark spark-one"></div><div class="hero-spark spark-two"></div><div class="hero-spark spark-three"></div>
+        </div>
+      </div>
+      <div class="starter-heading"><span>START WITH A SPARK</span><span>CHOOSE A DIRECTION <i>↘</i></span></div>
+      <div class="starter-grid">
+        <button type="button" class="starter-card" onclick="useStarterPrompt('Explain a complex topic in simple terms')"><span class="starter-icon">✳</span><span><strong>Understand anything</strong><small>Make the complex feel simple</small></span><b>↗</b></button>
+        <button type="button" class="starter-card" onclick="useStarterPrompt('Help me write something clear and compelling')"><span class="starter-icon">✎</span><span><strong>Write something brilliant</strong><small>Find the words and the flow</small></span><b>↗</b></button>
+        <button type="button" class="starter-card" onclick="useStarterPrompt('Help me debug and improve my code')"><span class="starter-icon">⌘</span><span><strong>Build with confidence</strong><small>Debug, design, and ship</small></span><b>↗</b></button>
+        <button type="button" class="starter-card" onclick="useStarterPrompt('Brainstorm original ideas for a project')"><span class="starter-icon">✧</span><span><strong>Explore what is possible</strong><small>Turn a blank page into a plan</small></span><b>↗</b></button>
+      </div>
+    </div>`;
+  }
+
   function renderEmptyState(guest = false) {
     messagesDiv.innerHTML = '';
     const column = document.createElement('div');
     column.className = 'message-column';
     const state = document.createElement('div');
     state.className = 'empty-state';
-    state.innerHTML = `<div class="empty-card"><div class="empty-orbit"><div class="empty-mark">V</div></div><div class="hero-kicker"><span></span> YOUR AI WORKSPACE</div><h2>${guest ? 'Welcome to Vexel' : 'What are we exploring today?'}</h2><p>${guest ? 'A sharper space for ideas, questions, and creative work. Sign in to keep your conversations synced.' : 'Think bigger, work faster, and turn a blank page into your next breakthrough.'}</p><div class="starter-grid"><button type="button" class="starter-card" onclick="useStarterPrompt('Explain a complex topic in simple terms')"><span class="starter-icon">✳</span><span><strong>Learn something</strong><small>Make the complex clear</small></span></button><button type="button" class="starter-card" onclick="useStarterPrompt('Help me write something clear and compelling')"><span class="starter-icon">✎</span><span><strong>Write & create</strong><small>Shape a fresh idea</small></span></button><button type="button" class="starter-card" onclick="useStarterPrompt('Help me debug and improve my code')"><span class="starter-icon">⌘</span><span><strong>Build with code</strong><small>Debug, design, ship</small></span></button><button type="button" class="starter-card" onclick="useStarterPrompt('Brainstorm original ideas for a project')"><span class="starter-icon">✧</span><span><strong>Explore ideas</strong><small>Start somewhere new</small></span></button></div></div>`;
+    state.innerHTML = buildEmptyStateMarkup(guest);
     column.appendChild(state);
     messagesDiv.appendChild(column);
     if (scrollBottomBtn) messagesDiv.appendChild(scrollBottomBtn);
@@ -804,7 +831,7 @@
   function clearDraftUI(){promptInput.value='';selectedImages=[];promptInput.style.height='44px';renderImagePreviews();}
   // ========== RENDERING ==========
   function renderImagePreviews(){imagePreviewsContainer.innerHTML='';selectedImages.forEach((img,index)=>{const thumb=document.createElement('div');thumb.className='preview-thumb';const image=document.createElement('img');image.src=img.previewUrl;image.alt=`Attachment ${index+1}`;const remove=document.createElement('button');remove.className='remove-thumb';remove.type='button';remove.setAttribute('aria-label',`Remove attachment ${index+1}`);remove.textContent='×';image.addEventListener('click',e=>{e.stopPropagation();openCropModal(index);});remove.addEventListener('click',e=>{e.stopPropagation();selectedImages.splice(index,1);renderImagePreviews();saveDraft(activeChatId);});thumb.append(image,remove);imagePreviewsContainer.appendChild(thumb);});}
-  function renderAllMessages(){removeLockOverlay();messagesDiv.innerHTML='';const column=document.createElement('div');column.className='message-column';messagesDiv.appendChild(column);if(chatHistory.length===0){const empty=document.createElement('div');empty.className='empty-state';empty.innerHTML='<div class="empty-card"><div class="empty-orbit"><div class="empty-mark">V</div></div><div class="hero-kicker"><span></span> YOUR AI WORKSPACE</div><h2>What are we exploring today?</h2><p>Think bigger, work faster, and turn a blank page into your next breakthrough.</p><div class="starter-grid"><button type="button" class="starter-card" onclick="useStarterPrompt(\'Explain a complex topic in simple terms\')"><span class="starter-icon">✳</span><span><strong>Learn something</strong><small>Make the complex clear</small></span></button><button type="button" class="starter-card" onclick="useStarterPrompt(\'Help me write something clear and compelling\')"><span class="starter-icon">✎</span><span><strong>Write & create</strong><small>Shape a fresh idea</small></span></button><button type="button" class="starter-card" onclick="useStarterPrompt(\'Help me debug and improve my code\')"><span class="starter-icon">⌘</span><span><strong>Build with code</strong><small>Debug, design, ship</small></span></button><button type="button" class="starter-card" onclick="useStarterPrompt(\'Brainstorm original ideas for a project\')"><span class="starter-icon">✧</span><span><strong>Explore ideas</strong><small>Start somewhere new</small></span></button></div>';column.appendChild(empty);return;}chatHistory.forEach(msg=>{const role=msg.role==='model'?'assistant':'user';const textPart=(msg.parts||[]).find(p=>p.text);const imageParts=(msg.parts||[]).filter(p=>p.inline_data);let text=textPart?.text||'';let imgHtml='';imageParts.forEach(part=>{const mime=String(part.inline_data.mime_type||'image/png').replace(/[^a-zA-Z0-9.+\/-]/g,'');imgHtml+=`<img src="data:${mime};base64,${part.inline_data.data}" class="chat-img" alt="Attachment">`;});renderMessage(role,escapeHtml(text).replace(/\n/g,'<br>')+imgHtml,null,false,role==='user');});requestAnimationFrame(()=>{messagesDiv.scrollTop=messagesDiv.scrollHeight;});}
+  function renderAllMessages(){removeLockOverlay();messagesDiv.innerHTML='';const column=document.createElement('div');column.className='message-column';messagesDiv.appendChild(column);if(chatHistory.length===0){const empty=document.createElement('div');empty.className='empty-state';empty.innerHTML=buildEmptyStateMarkup(false);column.appendChild(empty);return;}chatHistory.forEach(msg=>{const role=msg.role==='model'?'assistant':'user';const textPart=(msg.parts||[]).find(p=>p.text);const imageParts=(msg.parts||[]).filter(p=>p.inline_data);let text=textPart?.text||'';let imgHtml='';imageParts.forEach(part=>{const mime=String(part.inline_data.mime_type||'image/png').replace(/[^a-zA-Z0-9.+\/-]/g,'');imgHtml+=`<img src="data:${mime};base64,${part.inline_data.data}" class="chat-img" alt="Attachment">`;});renderMessage(role,escapeHtml(text).replace(/\n/g,'<br>')+imgHtml,null,false,role==='user');});requestAnimationFrame(()=>{messagesDiv.scrollTop=messagesDiv.scrollHeight;});}
   function sanitizeAssistantHtml(html){const template=document.createElement('template');template.innerHTML=html;const blocked=['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','FORM','INPUT','BUTTON','TEXTAREA','SELECT','OPTION','VIDEO','AUDIO','SOURCE','META','LINK'];template.content.querySelectorAll('*').forEach(el=>{if(blocked.includes(el.tagName)){el.remove();return;}[...el.attributes].forEach(attr=>{const name=attr.name.toLowerCase();const value=attr.value.trim();if(name.startsWith('on'))el.removeAttribute(attr.name);if(name==='href'&&!/^(https?:|mailto:)/i.test(value))el.setAttribute('href','#');if(name==='src'&&!/^(https?:\/\/|data:image\/)/i.test(value))el.removeAttribute(attr.name);if(name==='target')el.setAttribute('rel','noopener noreferrer');});});return template.innerHTML;}
   function renderMessage(role,content,unused,smoothScroll=true,skipActions=false) {
     const div=document.createElement('div');
