@@ -4,10 +4,25 @@
     if (lazyScriptPromises.has(src)) return lazyScriptPromises.get(src);
     const promise = new Promise((resolve, reject) => {
       const script = document.createElement('script');
+      let settled = false;
+      let timeoutId;
+      const finish = (error) => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timeoutId);
+        if (error) {
+          script.remove();
+          reject(error);
+        } else {
+          resolve();
+        }
+      };
       script.src = src;
       script.async = true;
-      script.onload = () => isReady() ? resolve() : reject(new Error('A required feature library did not initialize.'));
-      script.onerror = () => reject(new Error('A feature library could not be downloaded.'));
+      script.crossOrigin = 'anonymous';
+      script.onload = () => finish(isReady() ? null : new Error('A required feature library did not initialize.'));
+      script.onerror = () => finish(new Error('A feature library could not be downloaded.'));
+      timeoutId = window.setTimeout(() => finish(new Error('A feature library request timed out.')), 7000);
       document.head.appendChild(script);
     }).catch(error => {
       lazyScriptPromises.delete(src);
@@ -41,14 +56,38 @@
   }
 
   async function ensureSupabaseClient() {
-    if (window.vexelSupabase) {
+    if (window.vexelSupabase?.auth) {
       supabaseClient = window.vexelSupabase;
       return supabaseClient;
     }
-    await loadScriptOnce('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0', () => Boolean(window.supabase?.createClient));
-    await loadScriptOnce('/supabaseClient.js', () => Boolean(window.vexelSupabase));
+
+    const sdkSources = [
+      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0',
+      'https://unpkg.com/@supabase/supabase-js@2.105.0'
+    ];
+    let sdkError = null;
+
+    for (const source of sdkSources) {
+      if (window.supabase?.createClient) break;
+      try {
+        await loadScriptOnce(source, () => Boolean(window.supabase?.createClient));
+      } catch (error) {
+        sdkError = error;
+        console.warn('Supabase SDK source failed; trying the backup CDN:', source, error);
+      }
+    }
+
+    if (!window.supabase?.createClient) {
+      throw new Error('The Supabase SDK could not load from either CDN. Check your internet connection and reload. ' + (sdkError?.message || ''));
+    }
+
+    await loadScriptOnce('/supabaseClient.js?v=20261225b', () => Boolean(window.vexelSupabase?.auth));
     supabaseClient = window.vexelSupabase;
-    if (!supabaseClient) throw new Error('Supabase client did not initialize.');
+
+    if (!supabaseClient?.auth) {
+      throw new Error('The Supabase client could not be created. Check the project URL and publishable key in supabaseClient.js.');
+    }
+
     return supabaseClient;
   }
 

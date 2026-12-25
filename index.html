@@ -32,7 +32,6 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-     crossorigin="anonymous"></script>
   <!-- Marked -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://fevlfmlcfdwgpvabjzql.supabase.co" crossorigin>
@@ -1193,16 +1192,17 @@ body::after{opacity:.27;background-image:linear-gradient(rgba(160,173,255,.04) 1
 <!-- Lightbox -->
 <div id="lightbox" class="lightbox-overlay" hidden role="dialog" aria-modal="true" aria-label="Image preview"><img id="lightboxImg" src="" alt="Expanded attachment"></div>
 
-<script defer src="/app.js"></script>
+<script defer src="/app.js?v=20261225b"></script>
 
 
-<script defer src="/vexel-ui-fixes.js"></script>
+<script defer src="/vexel-ui-fixes.js?v=20261225b"></script>
   <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker
-        .register("/sw.js", {
-          scope: "/"
+        .register("/sw.js?v=20261225b", {
+          scope: "/",
+          updateViaCache: "none"
         })
         .then((registration) => {
           console.log(
