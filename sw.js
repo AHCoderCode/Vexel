@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "vexel-app-v6";
+const CACHE_NAME = "vexel-app-v7";
 
 const APP_SHELL = [
   "/",
@@ -8,6 +8,7 @@ const APP_SHELL = [
   "/login.html",
   "/signup.html",
   "/supabaseClient.js",
+  "/app.js",
   "/vexel-ui-fixes.js",
   "/manifest.json",
   "/icons/icon-192.png",

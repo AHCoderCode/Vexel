@@ -32,23 +32,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5962202637347912"
      crossorigin="anonymous"></script>
-  <!-- KaTeX for advanced math -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
   <!-- Marked -->
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <!-- PDF.js -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
-  <!-- Cropper.js -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
-  <!-- SHA256 -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/js-sha256/0.9.0/sha256.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0"></script>
-<script src="supabaseClient.js"></script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fevlfmlcfdwgpvabjzql.supabase.co" crossorigin>
+  <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0"></script>
+  <script defer src="/supabaseClient.js"></script>
   <style>
 :root {
   --sidebar-width: 260px;
@@ -652,6 +642,297 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visib
   .voice-toggle.is-recording, .voice-live-dot { animation:none !important; }
 }
 
+
+/* Immersive Vexel visual system */
+:root {
+  --bg:#080b16;
+  --surface:rgba(15,20,36,.88);
+  --surface-2:rgba(28,34,57,.88);
+  --surface-3:rgba(43,49,78,.9);
+  --surface-soft:rgba(147,160,255,.07);
+  --border:rgba(163,174,255,.12);
+  --border-strong:rgba(169,180,255,.22);
+  --text:#f5f6ff;
+  --text-2:#c3c8e0;
+  --muted:#8991b3;
+  --accent:#8e7cff;
+  --accent-2:#b9adff;
+  --header-h:64px;
+}
+body.light-mode {
+  --bg:#f3f5ff;
+  --surface:rgba(255,255,255,.86);
+  --surface-2:rgba(238,240,255,.96);
+  --surface-3:rgba(224,228,250,.98);
+  --surface-soft:rgba(75,83,160,.045);
+  --border:rgba(85,96,170,.12);
+  --border-strong:rgba(85,96,170,.2);
+  --text:#171a30;
+  --text-2:#4c5272;
+  --muted:#737b9e;
+  --accent:#6856df;
+  --accent-2:#6554da;
+}
+body { background:var(--bg); }
+body::before, body::after {
+  display:block;
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+}
+body::before {
+  background:
+    radial-gradient(ellipse at 13% 13%,rgba(101,83,255,.19),transparent 37%),
+    radial-gradient(ellipse at 86% 18%,rgba(43,177,255,.11),transparent 32%),
+    radial-gradient(ellipse at 64% 90%,rgba(126,78,255,.12),transparent 39%);
+  animation:ambientDrift 22s ease-in-out infinite alternate;
+}
+body::after {
+  opacity:.22;
+  background-image:linear-gradient(rgba(159,171,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(159,171,255,.035) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:linear-gradient(to bottom,black,transparent 85%);
+}
+body.light-mode::before {
+  background:
+    radial-gradient(ellipse at 13% 13%,rgba(126,104,255,.13),transparent 36%),
+    radial-gradient(ellipse at 86% 18%,rgba(55,161,255,.1),transparent 33%),
+    radial-gradient(ellipse at 64% 90%,rgba(126,78,255,.08),transparent 40%);
+}
+.app-shell { position:relative; z-index:1; isolation:isolate; background:transparent; }
+.main-area { background:transparent; }
+.sidebar {
+  background:color-mix(in srgb,var(--surface) 84%,transparent);
+  backdrop-filter:blur(26px) saturate(145%);
+  -webkit-backdrop-filter:blur(26px) saturate(145%);
+  border-right:1px solid var(--border);
+  box-shadow:16px 0 60px rgba(0,0,0,.16);
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),background .25s ease,border-color .25s ease;
+}
+.sidebar-header { padding-top:calc(16px + var(--safe-top)); }
+.brand { letter-spacing:-.035em; font-size:16px; }
+.brand-mark {
+  width:34px; height:34px; border-radius:11px;
+  background:linear-gradient(145deg,#b7a9ff 0%,#7d6bff 46%,#3d9bff 100%);
+  box-shadow:0 7px 22px rgba(126,105,255,.34),inset 0 1px 0 rgba(255,255,255,.35);
+  font-size:15px;
+  transition:transform .25s ease,box-shadow .25s ease;
+}
+.brand:hover .brand-mark { transform:rotate(-8deg) scale(1.06); box-shadow:0 9px 28px rgba(126,105,255,.48); }
+.new-chat-btn {
+  position:relative; overflow:hidden; min-height:46px;
+  border-radius:13px; border-color:rgba(160,149,255,.24);
+  background:linear-gradient(115deg,rgba(120,100,255,.16),rgba(55,164,255,.07));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 24px rgba(68,72,180,.08);
+  font-weight:650;
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease,background .22s ease;
+}
+.new-chat-btn:hover { transform:translateY(-1px); border-color:rgba(174,163,255,.46); box-shadow:0 10px 28px rgba(85,77,205,.17),inset 0 1px 0 rgba(255,255,255,.1); }
+.search-box { background:rgba(255,255,255,.045); border:1px solid transparent; transition:all .2s ease; }
+.search-box:focus { border-color:rgba(161,147,255,.45); box-shadow:0 0 0 3px rgba(139,124,246,.11); }
+.chat-section-label { padding-top:20px; color:var(--muted); letter-spacing:.1em; font-size:10px; }
+.chat-list-item {
+  min-height:42px; border:1px solid transparent;
+  transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease;
+}
+.chat-list-item:hover { transform:translateX(2px); background:rgba(145,151,255,.075); border-color:rgba(155,164,255,.09); }
+.chat-list-item.active {
+  background:linear-gradient(105deg,rgba(133,113,255,.19),rgba(64,158,255,.085));
+  border-color:rgba(161,150,255,.2);
+  box-shadow:inset 2px 0 0 #9b8cff,0 6px 20px rgba(68,67,160,.08);
+}
+.sidebar-bottom { border-top:1px solid var(--border); background:linear-gradient(180deg,transparent,rgba(0,0,0,.05)); }
+.profile-button { border:1px solid transparent; transition:background .2s ease,border-color .2s ease; }
+.profile-button:hover { border-color:var(--border); background:var(--surface-2); }
+.avatar { box-shadow:0 0 0 3px rgba(149,132,255,.13),0 5px 16px rgba(0,0,0,.22); }
+.header {
+  height:calc(var(--header-h) + var(--safe-top));
+  background:color-mix(in srgb,var(--bg) 72%,transparent);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(25px) saturate(145%);
+  -webkit-backdrop-filter:blur(25px) saturate(145%);
+  padding-left:24px; padding-right:24px;
+}
+.header h1 { font-size:16px; font-weight:740; letter-spacing:-.04em; }
+.header-subtitle { color:var(--muted); }
+.icon-btn,.menu-toggle,.tool-icon-btn { transition:background .18s ease,color .18s ease,transform .18s ease; }
+.icon-btn:hover,.menu-toggle:hover,.tool-icon-btn:hover { transform:translateY(-1px); background:rgba(150,143,255,.1); color:var(--text); }
+.messages {
+  position:relative;
+  background:radial-gradient(ellipse at 50% 2%,rgba(111,99,255,.055),transparent 52%);
+  scroll-behavior:smooth;
+  scrollbar-color:rgba(160,160,255,.25) transparent;
+}
+.message { animation:messageArrive .34s cubic-bezier(.2,.8,.2,1) both; }
+.message.user {
+  background:linear-gradient(135deg,rgba(113,97,245,.22),rgba(54,135,220,.14));
+  border:1px solid rgba(171,160,255,.2);
+  border-radius:20px 20px 7px 20px;
+  box-shadow:0 12px 32px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.08);
+  backdrop-filter:blur(12px);
+}
+.message.assistant { padding:4px 6px; }
+.message pre {
+  background:rgba(4,7,16,.78);
+  border:1px solid rgba(158,168,255,.16);
+  box-shadow:0 12px 35px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.025);
+}
+.message th { background:rgba(130,117,255,.1); }
+.message-actions { opacity:.35; transition:opacity .2s ease,transform .2s ease; transform:translateY(3px); }
+.message.assistant:hover .message-actions,.message-actions:focus-within { opacity:1; transform:none; }
+.message-actions button { border:1px solid transparent; transition:all .18s ease; }
+.message-actions button:hover { background:rgba(143,129,255,.13); border-color:var(--border); transform:translateY(-2px); }
+.empty-state { min-height:min(70vh,720px); }
+.empty-card { max-width:690px; }
+.empty-orbit {
+  position:relative; width:90px; height:90px; margin:0 auto 9px;
+  display:grid; place-items:center;
+}
+.empty-orbit::before,.empty-orbit::after {
+  content:""; position:absolute; inset:0; border-radius:28px;
+  border:1px solid rgba(169,157,255,.32);
+  transform:rotate(45deg);
+  box-shadow:0 0 28px rgba(129,107,255,.12),inset 0 0 25px rgba(130,112,255,.07);
+  animation:orbitGlow 4.8s ease-in-out infinite;
+}
+.empty-orbit::after { inset:10px; border-color:rgba(72,174,255,.32); transform:rotate(0deg); animation-delay:-2.4s; }
+.empty-mark {
+  position:relative; z-index:1; width:58px; height:58px; margin:0;
+  border-radius:19px;
+  background:linear-gradient(145deg,#c3b8ff 0%,#8b78ff 43%,#489dff 100%);
+  font-size:25px; font-weight:850;
+  box-shadow:0 12px 36px rgba(114,96,255,.4),inset 0 1px 0 rgba(255,255,255,.45);
+  animation:markFloat 5s ease-in-out infinite;
+}
+.hero-kicker {
+  display:flex; align-items:center; justify-content:center; gap:9px;
+  margin:7px 0 13px; color:var(--accent-2);
+  font-size:10px; font-weight:800; letter-spacing:.2em;
+}
+.hero-kicker span { width:6px; height:6px; border-radius:50%; background:#7ce1ca; box-shadow:0 0 12px rgba(124,225,202,.8); }
+.empty-card h2 {
+  font-size:clamp(29px,4.4vw,42px);
+  font-weight:760; letter-spacing:-.055em; line-height:1.08;
+  background:linear-gradient(100deg,var(--text) 10%,#c6baff 54%,#8fd6ff 96%);
+  color:transparent; background-clip:text; -webkit-background-clip:text;
+  margin-bottom:13px;
+}
+body.light-mode .empty-card h2 { background-image:linear-gradient(100deg,#222747 10%,#6553d3 57%,#277fbc 100%); }
+.empty-card p { max-width:470px; margin:0 auto; font-size:14px; color:var(--muted); line-height:1.75; }
+.starter-grid {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px; width:min(100%,560px); margin:30px auto 0;
+}
+.starter-card {
+  min-width:0; min-height:68px; display:flex; align-items:center; gap:12px;
+  padding:12px 14px; text-align:left; color:var(--text);
+  border:1px solid var(--border); border-radius:15px;
+  background:linear-gradient(135deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
+  box-shadow:0 8px 26px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.04);
+  transition:transform .22s cubic-bezier(.2,.8,.2,1),background .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+body.light-mode .starter-card { background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(239,241,255,.78)); box-shadow:0 8px 22px rgba(65,75,140,.07); }
+.starter-card:hover { transform:translateY(-4px); border-color:rgba(167,153,255,.42); background:linear-gradient(135deg,rgba(124,106,255,.16),rgba(47,155,234,.08)); box-shadow:0 16px 35px rgba(70,68,160,.15),inset 0 1px 0 rgba(255,255,255,.1); }
+.starter-icon {
+  width:36px; height:36px; flex:0 0 36px; display:grid; place-items:center;
+  border-radius:12px; color:#d6ceff; font-size:18px;
+  background:linear-gradient(145deg,rgba(145,122,255,.26),rgba(60,154,255,.13));
+  border:1px solid rgba(171,158,255,.18);
+}
+body.light-mode .starter-icon { color:#6956d9; background:linear-gradient(145deg,rgba(145,122,255,.16),rgba(60,154,255,.1)); }
+.starter-card strong,.starter-card small { display:block; }
+.starter-card strong { font-size:12px; font-weight:750; }
+.starter-card small { margin-top:4px; color:var(--muted); font-size:10px; }
+.input-wrapper {
+  background:linear-gradient(to top,var(--bg) 70%,color-mix(in srgb,var(--bg) 0%,transparent));
+  padding-bottom:calc(14px + var(--safe-bottom));
+}
+.input-area {
+  position:relative;
+  border:1px solid rgba(166,155,255,.23);
+  border-radius:27px;
+  background:color-mix(in srgb,var(--surface) 92%,transparent);
+  backdrop-filter:blur(24px) saturate(150%);
+  -webkit-backdrop-filter:blur(24px) saturate(150%);
+  box-shadow:0 20px 55px rgba(0,0,0,.26),0 0 0 1px rgba(113,100,255,.04),inset 0 1px 0 rgba(255,255,255,.075);
+}
+.input-area:focus-within {
+  border-color:rgba(169,153,255,.68);
+  box-shadow:0 20px 58px rgba(0,0,0,.3),0 0 0 4px rgba(139,124,246,.12),0 0 34px rgba(114,99,255,.13),inset 0 1px 0 rgba(255,255,255,.09);
+}
+.input-area textarea::placeholder { color:var(--muted); }
+.send-btn {
+  background:linear-gradient(145deg,#c0b5ff 0%,#8b78ff 45%,#4b9fff 100%);
+  color:#fff;
+  box-shadow:0 7px 20px rgba(121,103,255,.34),inset 0 1px 0 rgba(255,255,255,.4);
+  transition:transform .2s ease,box-shadow .2s ease,filter .2s ease,opacity .2s ease;
+}
+.send-btn:hover:not(:disabled) { opacity:1; transform:translateY(-2px) scale(1.04); filter:brightness(1.08); box-shadow:0 10px 25px rgba(121,103,255,.46); }
+.send-btn:active:not(:disabled) { transform:scale(.96); }
+.send-btn:disabled { filter:saturate(.45); opacity:.45; }
+.tool-icon-btn { background:transparent; }
+.plus-toggle:hover { color:var(--accent-2); }
+.plus-menu,.account-menu,.context-menu {
+  background:color-mix(in srgb,var(--surface) 89%,transparent);
+  backdrop-filter:blur(26px) saturate(150%);
+  -webkit-backdrop-filter:blur(26px) saturate(150%);
+  border:1px solid var(--border-strong);
+  box-shadow:0 26px 80px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);
+}
+.plus-menu { animation:menuPop .18s cubic-bezier(.2,.8,.2,1); }
+.plus-menu-item { border-radius:11px; transition:background .18s ease,transform .18s ease; }
+.plus-menu-item:hover { background:rgba(141,125,255,.13); transform:translateX(2px); }
+.modal-overlay { background:rgba(4,6,16,.7); backdrop-filter:blur(12px); }
+.modal-box,.crop-modal-content,.camera-modal-content,.pin-modal-content {
+  background:color-mix(in srgb,var(--surface) 92%,transparent);
+  border:1px solid var(--border-strong);
+  box-shadow:0 30px 100px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.06);
+  backdrop-filter:blur(25px);
+}
+.footer-note { color:var(--muted); }
+.install-banner {
+  background:color-mix(in srgb,var(--surface) 90%,transparent);
+  backdrop-filter:blur(22px);
+  border:1px solid var(--border-strong);
+  box-shadow:0 22px 70px rgba(0,0,0,.32);
+}
+.conversation-loading { display:grid; gap:17px; width:min(88%,520px); margin:13vh auto 0; }
+.conversation-loading span { display:block; height:13px; border-radius:99px; background:linear-gradient(90deg,var(--surface-2),var(--surface-3),var(--surface-2)); background-size:220% 100%; animation:skeletonSweep 1.4s ease-in-out infinite; }
+.conversation-loading span:nth-child(2) { width:76%; }
+.conversation-loading span:nth-child(3) { width:54%; }
+@keyframes skeletonSweep { to { background-position:-220% 0; } }
+@keyframes messageArrive { from { opacity:0; transform:translateY(12px) scale(.99); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes ambientDrift { from { transform:translate3d(-1.5%,0,0) scale(1); } to { transform:translate3d(1.5%,-1%,0) scale(1.06); } }
+@keyframes orbitGlow { 0%,100% { opacity:.55; filter:brightness(.9); } 50% { opacity:1; filter:brightness(1.3); } }
+@keyframes markFloat { 0%,100% { transform:translateY(0) rotate(-2deg); } 50% { transform:translateY(-5px) rotate(2deg); } }
+@keyframes menuPop { from { opacity:0; transform:translateY(8px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+@media (max-width:768px) {
+  .sidebar { background:color-mix(in srgb,var(--surface) 91%,transparent); }
+  .header { padding-left:10px; padding-right:10px; }
+  .messages { background:radial-gradient(ellipse at 50% 2%,rgba(111,99,255,.05),transparent 52%); }
+  .empty-state { min-height:58vh; padding:24px 0 34px; }
+  .empty-orbit { width:78px; height:78px; }
+  .empty-mark { width:51px; height:51px; border-radius:17px; }
+  .empty-card h2 { font-size:clamp(26px,7vw,34px); }
+  .starter-grid { grid-template-columns:1fr 1fr; gap:8px; margin-top:23px; }
+  .starter-card { min-height:64px; gap:9px; padding:10px; }
+  .starter-icon { width:31px; height:31px; flex-basis:31px; border-radius:10px; }
+  .starter-card strong { font-size:11px; }
+  .starter-card small { font-size:9px; }
+  .input-area { border-radius:24px; }
+  .input-wrapper { padding-bottom:calc(10px + var(--safe-bottom)); }
+}
+@media (max-width:400px) {
+  .starter-grid { grid-template-columns:1fr; }
+  .starter-card { min-height:58px; }
+  .empty-card h2 { font-size:25px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  body::before,.empty-orbit::before,.empty-orbit::after,.empty-mark,.message,.plus-menu,.conversation-loading span { animation:none !important; }
+  .sidebar,.chat-list-item,.new-chat-btn,.starter-card,.send-btn { transition:none !important; }
+}
 </style>
 </head>
 <body>
@@ -837,1339 +1118,10 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visib
 <!-- Lightbox -->
 <div id="lightbox" class="lightbox-overlay" hidden role="dialog" aria-modal="true" aria-label="Image preview"><img id="lightboxImg" src="" alt="Expanded attachment"></div>
 
-<script>
-  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+<script defer src="/app.js"></script>
 
-  // ========== DOM refs ==========
-  const supabaseClient = window.vexelSupabase;
-  const messagesDiv = document.getElementById('messages');
-  const promptInput = document.getElementById('promptInput');
-  const voiceToggleBtn = document.getElementById('voiceToggleBtn');
-  const voiceStatus = document.getElementById('voiceStatus');
-  const voiceStatusText = document.getElementById('voiceStatusText');
-  const voiceTimer = document.getElementById('voiceTimer');
-  const voiceStopBtn = document.getElementById('voiceStopBtn');
-  const sendBtn = document.getElementById('sendBtn');
-  const imagePreviewsContainer = document.getElementById('imagePreviews');
-  const imageInput = document.getElementById('imageInput');
-  const pdfInput = document.getElementById('pdfInput');
-  const chatListEl = document.getElementById('chatList');
-  const sidebar = document.getElementById('sidebar');
-  const menuToggle = document.getElementById('menuToggle');
-  const mainHeader = document.getElementById('mainHeader');
-  const incognitoToggle = document.getElementById('incognitoToggle');
-  const lockChatBtn = document.getElementById('lockChatBtn');
-  const plusMenu = document.getElementById('plusMenu');
-  const plusToggle = document.getElementById('plusToggle');
-  const lightbox = document.getElementById('lightbox');
-  const lightboxImg = document.getElementById('lightboxImg');
-  const pinModal = document.getElementById('pinModal');
-  const newPinInput = document.getElementById('newPinInput');
-  const confirmPinBtn = document.getElementById('confirmPinBtn');
-  const pinErrorEl = document.getElementById('pinError');
-  const pinModalTitle = document.getElementById('pinModalTitle');
-  const bulkToggleBtn = document.getElementById('bulkToggleBtn');
-  const bulkDeleteModal = document.getElementById('bulkDeleteModal');
-  const bulkDeleteModalText = document.getElementById('bulkDeleteModalText');
-  const confirmBulkDeleteBtn = document.getElementById('confirmBulkDeleteBtn');
-  const torchBtn = document.getElementById('torchBtn');
-  const appLoading = document.getElementById('appLoading');
-  const appShell = document.getElementById('appShell');
-  const mobileBackdrop = document.getElementById('mobileBackdrop');
-  const profileButton = document.getElementById('profileButton');
-  const headerProfileButton = document.getElementById('headerProfileButton');
-  const accountMenu = document.getElementById('accountMenu');
-  const profileAvatar = document.getElementById('profileAvatar');
-  const headerProfileAvatar = document.getElementById('headerProfileAvatar');
-  const profileName = document.getElementById('profileName');
-  const profileState = document.getElementById('profileState');
-  const accountMenuName = document.getElementById('accountMenuName');
-  const accountMenuEmail = document.getElementById('accountMenuEmail');
-  const menuLoginLink = document.getElementById('menuLoginLink');
-  const menuSignupLink = document.getElementById('menuSignupLink');
-  const menuLogoutBtn = document.getElementById('menuLogoutBtn');
-  const menuPasskeyBtn = document.getElementById('menuPasskeyBtn');
-  const personalizeProfileBtn = document.getElementById('personalizeProfileBtn');
 
-  let isWaiting = false;
-  let selectedImages = [];
-  let allChats = [];
-  let activeChatId = null;
-  let chatHistory = [];
-  let lastUserPrompt = null;
-  let lastUserParts = null;
-  let lastTurnCommitted = false;
-  let pendingDeleteChatId = null;
-  let isIncognito = false;
-  let recognition = null;
-  let isRecording = false;
-  let voiceStartPending = false;
-  let voiceTimerHandle = null;
-  let voiceHideHandle = null;
-  let voiceStartedAt = 0;
-  let voiceBaseText = '';
-  let voiceFinalTranscript = '';
-  let voiceErrorMessage = '';
-  let currentCropIndex = null;
-  let cropper = null;
-  let cameraStream = null;
-  let unlockedChats = new Set();
-  let pendingLockChatId = null;
-  let pendingLockReason = '';
-  let isBulkMode = false;
-  let selectedChats = new Set();
-  let scrollBottomBtn = null;
-  let currentUser = null;
-  let currentSession = null;
-  let appInitialized = false;
-  let dbReady = true;
-  let initToken = 0;
-  const saveQueues = new Map();
-
-  const userKey = (suffix) => currentUser ? `vexel:${currentUser.id}:${suffix}` : null;
-  const activeChatStorageKey = () => userKey('activeChat');
-  const draftStorageKey = (chatId) => currentUser && chatId ? `vexel:${currentUser.id}:draft:${chatId}` : null;
-  const feedbackStorageKey = () => userKey('feedback');
-
-  async function initializeApp(session) {
-    const token = ++initToken;
-    currentSession = session || null;
-    currentUser = session?.user || null;
-    appShell.setAttribute('aria-hidden', 'false');
-    updateAuthUI();
-
-    try {
-      if (!supabaseClient) throw new Error('Supabase failed to initialize.');
-      await loadAllChats();
-      if (token !== initToken) return;
-
-      if (currentUser) {
-        const storedId = localStorage.getItem(activeChatStorageKey());
-        activeChatId = storedId && allChats.some(c => c.id === storedId) ? storedId : (allChats[0]?.id || null);
-        if (activeChatId) localStorage.setItem(activeChatStorageKey(), activeChatId);
-        chatHistory = [];
-        if (activeChatId) loadActiveChat();
-        else renderEmptyState();
-      } else {
-        activeChatId = null;
-        chatHistory = [];
-        renderEmptyState(true);
-      }
-
-      renderChatList();
-      updateLockButtonState();
-      clearDraftUI();
-      if (activeChatId) loadDraft(activeChatId);
-      updateResponsiveLayout();
-    } catch (error) {
-      console.error('Vexel initialization error:', error);
-      dbReady = false;
-      allChats = [];
-      activeChatId = null;
-      chatHistory = [];
-      renderSystemError('Chat history is unavailable right now. Your account is still signed in, but cloud history could not be loaded.');
-    } finally {
-      if (token === initToken) {
-        appInitialized = true;
-        appLoading.hidden = true;
-        // Never open the mobile keyboard automatically during initial page load.
-        if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) promptInput.focus();
-      }
-    }
-  }
-
-  window.addEventListener('DOMContentLoaded', async () => {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
-
-    scrollBottomBtn = document.createElement('button');
-    scrollBottomBtn.className = 'scroll-bottom-btn';
-    scrollBottomBtn.type = 'button';
-    scrollBottomBtn.setAttribute('aria-label', 'Scroll to latest message');
-    scrollBottomBtn.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m0 0 5-5m-5 5-5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    scrollBottomBtn.onclick = () => messagesDiv.scrollTo({top:messagesDiv.scrollHeight, behavior:'smooth'});
-    messagesDiv.appendChild(scrollBottomBtn);
-    messagesDiv.addEventListener('scroll', () => {
-      const atBottom = messagesDiv.scrollHeight - messagesDiv.scrollTop - messagesDiv.clientHeight < 60;
-      scrollBottomBtn.classList.toggle('visible', !atBottom);
-    }, { passive: true });
-
-    document.getElementById('confirmDeleteBtn').addEventListener('click', executeDelete);
-    confirmBulkDeleteBtn.addEventListener('click', executeBulkDelete);
-
-    confirmPinBtn.addEventListener('click', handlePinConfirmation);
-    newPinInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handlePinConfirmation(); });
-
-    promptInput.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' && !event.shiftKey) {
-        event.preventDefault();
-        sendMessage();
-      }
-    });
-    promptInput.addEventListener('input', function() {
-      this.style.height = '44px';
-      this.style.height = Math.min(this.scrollHeight, 180) + 'px';
-      if (!isIncognito && activeChatId) saveDraft(activeChatId);
-    });
-
-    setupVoiceRecognition();
-    voiceToggleBtn?.addEventListener('click', startVoiceInput);
-    voiceStopBtn?.addEventListener('click', stopVoiceInput);
-
-    messagesDiv.addEventListener('click', (e) => {
-      const image = e.target.closest('.chat-img');
-      if (image) { lightboxImg.src = image.src; lightbox.hidden = false; }
-    });
-
-    mobileBackdrop.addEventListener('click', () => toggleSidebar(false));
-    lightbox.addEventListener('click', () => { lightbox.hidden = true; lightboxImg.src = ''; });
-
-    window.addEventListener('resize', updateResponsiveLayout);
-    document.addEventListener('click', handleGlobalPointerDown);
-    document.addEventListener('keydown', handleGlobalKeydown);
-
-    if (!supabaseClient) {
-      appLoading.hidden = true;
-      renderSystemError('Supabase failed to initialize. Refresh the page and try again.');
-      return;
-    }
-
-    const { data, error } = await supabaseClient.auth.getSession();
-    if (error) console.error('Session load error:', error);
-    await initializeApp(data?.session || null);
-
-    supabaseClient.auth.onAuthStateChange(async (event, session) => {
-      if (event === 'TOKEN_REFRESHED') {
-        currentSession = session;
-        return;
-      }
-      if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') return;
-      if (event === 'SIGNED_OUT') {
-        initToken++;
-        currentUser = null;
-        currentSession = null;
-        allChats = [];
-        activeChatId = null;
-        chatHistory = [];
-        selectedChats.clear();
-        unlockedChats.clear();
-        isBulkMode = false;
-        isIncognito = false;
-        renderChatList();
-        updateAuthUI();
-        renderEmptyState(true);
-      } else if (event === 'USER_UPDATED') {
-        currentUser = session?.user || currentUser;
-        updateAuthUI();
-      }
-    });
-  });
-
-  function handleGlobalPointerDown(event) {
-    if (!accountMenu.hidden && !accountMenu.contains(event.target) && !profileButton.contains(event.target) && !headerProfileButton.contains(event.target)) closeAccountMenu();
-    const context = document.getElementById('chatContextMenu');
-    if (context && !context.contains(event.target)) closeChatContextMenu();
-  }
-  function handleGlobalKeydown(event) {
-    if (event.key !== 'Escape') return;
-    if (!lightbox.hidden) { lightbox.hidden = true; lightboxImg.src = ''; return; }
-    const openModal = document.querySelector('.modal-overlay.active');
-    if (openModal?.id === 'cameraModal') { closeCamera(); return; }
-    if (openModal?.id === 'cropModal') { cancelCrop(); return; }
-    if (openModal?.id === 'pinModal') { closePinModal(); return; }
-    if (openModal?.id === 'deleteModal') { closeDeleteModal(); return; }
-    if (openModal?.id === 'bulkDeleteModal') { closeBulkDeleteModal(); return; }
-    if (!plusMenu.classList.contains('active') && accountMenu.hidden) return;
-    togglePlusMenu(false);
-    closeAccountMenu();
-    closeChatContextMenu();
-    if (window.innerWidth <= 768) toggleSidebar(false);
-  }
-
-  function toggleNewPinVisibility() {
-    const input = document.getElementById('newPinInput');
-    const btn = document.getElementById('toggleNewPinBtn');
-    const visible = input.type === 'text';
-    input.type = visible ? 'password' : 'text';
-    btn.textContent = visible ? '◉' : '◎';
-    btn.setAttribute('aria-label', visible ? 'Show PIN' : 'Hide PIN');
-  }
-  function toggleLockPinVisibility(btn) {
-    const input = btn.previousElementSibling;
-    if (!input) return;
-    const visible = input.type === 'text';
-    input.type = visible ? 'password' : 'text';
-    btn.textContent = visible ? '◉' : '◎';
-    btn.setAttribute('aria-label', visible ? 'Show PIN' : 'Hide PIN');
-  }
-  function togglePlusMenu(forceState = null) {
-    const active = forceState === null ? !plusMenu.classList.contains('active') : forceState;
-    plusMenu.classList.toggle('active', active);
-    plusToggle.setAttribute('aria-expanded', String(active));
-  }
-
-  function updateResponsiveLayout() {
-    const mobile = window.innerWidth <= 768;
-    if (!mobile) {
-      sidebar.classList.remove('hidden', 'open');
-      mobileBackdrop.classList.remove('active');
-      menuToggle.setAttribute('aria-label', 'Open sidebar');
-    } else {
-      if (sidebar.classList.contains('open')) mobileBackdrop.classList.add('active');
-      else mobileBackdrop.classList.remove('active');
-    }
-  }
-  function handleResponsiveSidebar() { updateResponsiveLayout(); }
-  function updateToggleButtonVisibility() { updateResponsiveLayout(); }
-  function toggleSidebar(forceState = null) {
-    const mobile = window.innerWidth <= 768;
-    if (!mobile) {
-      sidebar.classList.remove('hidden');
-      return;
-    }
-    const shouldOpen = forceState === null ? !sidebar.classList.contains('open') : forceState;
-    sidebar.classList.toggle('open', shouldOpen);
-    mobileBackdrop.classList.toggle('active', shouldOpen);
-  }
-
-  function getChatById(chatId) { return allChats.find(chat => chat.id === chatId) || null; }
-  function mapDbChat(row) {
-    return {
-      id: row.id,
-      title: typeof row.title === 'string' && row.title.trim() ? row.title.trim() : 'New Chat',
-      createdAt: row.created_at ? Date.parse(row.created_at) || Date.now() : Date.now(),
-      updatedAt: row.updated_at ? Date.parse(row.updated_at) || Date.now() : Date.now(),
-      messages: Array.isArray(row.messages) ? row.messages : [],
-      lockHash: row.lock_hash || null
-    };
-  }
-  function mapChatForDb(chat) {
-    return {
-      id: chat.id,
-      user_id: currentUser.id,
-      title: chat.title || 'New Chat',
-      messages: Array.isArray(chat.messages) ? chat.messages : [],
-      lock_hash: chat.lockHash || null
-    };
-  }
-  async function loadAllChats() {
-    if (!currentUser) { allChats = []; return; }
-    const { data, error } = await supabaseClient.from('vexel_chats').select('id,user_id,title,messages,lock_hash,created_at,updated_at').eq('user_id', currentUser.id).order('updated_at', { ascending:false });
-    if (error) {
-      console.error('Chat history load error:', error);
-      throw error;
-    }
-    allChats = (data || []).map(mapDbChat);
-  }
-  function queueCloudSave(chatId) {
-    if (!currentUser || !chatId || isIncognito || !dbReady) return Promise.resolve();
-    const previous = saveQueues.get(chatId) || Promise.resolve();
-    const next = previous.catch(() => {}).then(async () => {
-      const chat = getChatById(chatId);
-      if (!chat) return;
-      const snapshot = mapChatForDb({ ...chat, messages: typeof structuredClone === 'function' ? structuredClone(chat.messages) : JSON.parse(JSON.stringify(chat.messages)) });
-      const { error } = await supabaseClient.from('vexel_chats').upsert(snapshot, { onConflict:'id' });
-      if (error) throw error;
-    });
-    saveQueues.set(chatId, next.finally(() => { if (saveQueues.get(chatId) === next) saveQueues.delete(chatId); }));
-    return next;
-  }
-  async function saveAllChats() {
-    if (!currentUser || isIncognito || !dbReady) return;
-    const jobs = allChats.map(chat => queueCloudSave(chat.id));
-    const results = await Promise.allSettled(jobs);
-    const failed = results.find(result => result.status === 'rejected');
-    if (failed) console.error('Cloud chat save error:', failed.reason);
-  }
-  async function deleteCloudChat(chatId) {
-    if (!currentUser || !chatId || !dbReady) return;
-    const { error } = await supabaseClient.from('vexel_chats').delete().eq('id', chatId).eq('user_id', currentUser.id);
-    if (error) throw error;
-  }
-  function isChatLocked(chatId) {
-    const chat = getChatById(chatId);
-    return Boolean(chat?.lockHash && !unlockedChats.has(chatId));
-  }
-  function renderEmptyState(guest = false) {
-    messagesDiv.innerHTML = '';
-    const column = document.createElement('div');
-    column.className = 'message-column';
-    const state = document.createElement('div');
-    state.className = 'empty-state';
-    state.innerHTML = `<div class="empty-card"><div class="empty-mark">V</div><h2>${guest ? 'Welcome to Vexel' : 'What can I help with?'}</h2><p>${guest ? 'Ask anything. Sign in to keep your conversations synced across devices.' : 'Ask a question, explore an idea, or get help with something you are working on.'}</p><div class="empty-actions"><button class="empty-primary" type="button" onclick="createNewChat(true)">New chat</button></div></div>`;
-    column.appendChild(state);
-    messagesDiv.appendChild(column);
-    if (scrollBottomBtn) messagesDiv.appendChild(scrollBottomBtn);
-    messagesDiv.scrollTop = 0;
-  }
-  function renderSystemError(message) {
-    messagesDiv.innerHTML = '';
-    const column = document.createElement('div');
-    column.className = 'message-column';
-    const state = document.createElement('div'); state.className = 'empty-state';
-    state.innerHTML = `<div class="empty-card"><div class="empty-mark">!</div><h2>Vexel needs attention</h2><p>${escapeHtml(message)}</p></div>`;
-    column.appendChild(state); messagesDiv.appendChild(column); if (scrollBottomBtn) messagesDiv.appendChild(scrollBottomBtn);
-  }
-  function loadActiveChat() {
-    if (isIncognito) { chatHistory = []; renderAllMessages(); removeLockOverlay(); return; }
-    const chat = getChatById(activeChatId);
-    if (!chat) { renderEmptyState(Boolean(!currentUser)); updateLockButtonState(); return; }
-    chatHistory = Array.isArray(chat.messages) ? JSON.parse(JSON.stringify(chat.messages)) : [];
-    if (isChatLocked(activeChatId)) showLockOverlay(); else { removeLockOverlay(); renderAllMessages(); }
-    updateLockButtonState();
-    loadDraft(activeChatId);
-  }
-  async function createNewChat(switchTo = true) {
-    if (isIncognito) { chatHistory = []; activeChatId = null; renderAllMessages(); clearDraftUI(); return; }
-
-    // Create the conversation in the UI immediately. AI generation must not wait
-    // for Supabase chat-history writes to finish or it can appear to hang forever.
-    const id = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    const newChat = { id, title:'New Chat', createdAt:Date.now(), updatedAt:Date.now(), messages:[], lockHash:null };
-    allChats.unshift(newChat);
-
-    if (switchTo) {
-      await switchToChat(id, false);
-    } else {
-      renderChatList();
-    }
-
-    // Guest chats and temporarily unavailable cloud history remain usable locally.
-    if (!currentUser || !dbReady || !supabaseClient) return id;
-
-    // Persist in the background. A failed initial insert is logged, but never blocks
-    // sending the first message; the normal upsert save can retry after generation.
-    Promise.resolve(
-      supabaseClient.from('vexel_chats').insert(mapChatForDb(newChat))
-    ).then(({ error }) => {
-      if (error) console.error('Create chat sync error:', error);
-    }).catch((error) => {
-      console.error('Create chat sync error:', error);
-    });
-
-    return id;
-  }
-  async function switchToChat(chatId, persistFirst = true) {
-    if (!getChatById(chatId)) return;
-    if (isIncognito) toggleIncognito(false);
-    const previousId = activeChatId;
-    if (persistFirst && previousId && previousId !== chatId) await saveCurrentChat(previousId);
-    if (previousId && previousId !== chatId) unlockedChats.delete(previousId);
-    activeChatId = chatId;
-    if (currentUser) localStorage.setItem(activeChatStorageKey(), chatId);
-    lastUserPrompt = null; lastUserParts = null; lastTurnCommitted = false;
-    loadActiveChat();
-    renderChatList();
-    if (window.innerWidth <= 768) toggleSidebar(false);
-    messagesDiv.style.overflow = 'auto';
-  }
-  function closeChatContextMenu() { document.getElementById('chatContextMenu')?.remove(); }
-  function openChatContextMenu(chatId, anchor) {
-    closeChatContextMenu();
-    const menu = document.createElement('div'); menu.className='context-menu'; menu.id='chatContextMenu'; menu.setAttribute('role','menu');
-    const addItem = (label, action, danger=false) => { const b=document.createElement('button'); b.className=`menu-item${danger?' danger':''}`; b.type='button'; b.setAttribute('role','menuitem'); b.textContent=label; b.onclick=(e)=>{e.stopPropagation(); closeChatContextMenu(); action();}; menu.appendChild(b); };
-    addItem('Rename', () => renameChat(chatId));
-    addItem(isChatLocked(chatId) ? 'Unlock' : 'Lock', () => { switchToChat(chatId).then(() => toggleLockChat()); });
-    addItem('Delete', () => deleteChat(chatId));
-    document.body.appendChild(menu);
-    const rect = anchor.getBoundingClientRect(); const margin=8;
-    const left = Math.min(window.innerWidth - menu.offsetWidth - margin, Math.max(margin, rect.right - menu.offsetWidth));
-    const top = Math.min(window.innerHeight - menu.offsetHeight - margin, Math.max(margin, rect.bottom + 4));
-    menu.style.left=`${left}px`; menu.style.top=`${top}px`;
-  }
-  function deleteChat(chatId, event) {
-    event?.stopPropagation();
-    const chat = getChatById(chatId); if (!chat) return;
-    if (chat.lockHash && !unlockedChats.has(chatId)) { pendingDeleteChatId=chatId; openPinModalForDelete(chatId); return; }
-    pendingDeleteChatId = chatId; document.getElementById('deleteModal').classList.add('active'); document.body.classList.add('modal-open');
-  }
-  function openPinModalForDelete(chatId) {
-    pinModalTitle.textContent='Enter PIN to delete this locked chat:';
-    pendingDeleteChatId=chatId; pendingLockChatId=chatId; pendingLockReason='delete'; newPinInput.value=''; newPinInput.type='password'; document.getElementById('toggleNewPinBtn').textContent='◉'; pinErrorEl.textContent=''; pinModal.classList.add('active'); document.body.classList.add('modal-open');
-  }
-  function closeDeleteModal() { document.getElementById('deleteModal').classList.remove('active'); document.body.classList.remove('modal-open'); pendingDeleteChatId=null; }
-  async function executeDelete() {
-    const id=pendingDeleteChatId; if (!id) return;
-    const wasActive=activeChatId===id;
-    try {
-      await deleteCloudChat(id);
-      allChats=allChats.filter(c=>c.id!==id); unlockedChats.delete(id);
-      const key=draftStorageKey(id); if(key) localStorage.removeItem(key);
-      if (wasActive) {
-        activeChatId=allChats[0]?.id||null; chatHistory=[];
-        if(currentUser){ if(activeChatId) localStorage.setItem(activeChatStorageKey(),activeChatId); else localStorage.removeItem(activeChatStorageKey()); }
-        if(activeChatId) loadActiveChat(); else renderEmptyState(Boolean(!currentUser));
-      }
-      renderChatList();
-    } catch(error) { console.error('Delete chat error:',error); alert('Vexel could not delete this chat.'); }
-    finally { closeDeleteModal(); }
-  }
-
-  function toggleBulkMode() {
-    isBulkMode=!isBulkMode; selectedChats.clear(); sidebar.classList.toggle('bulk-mode',isBulkMode); bulkToggleBtn.setAttribute('aria-pressed',String(isBulkMode)); renderChatList(); updateBulkDeleteButton();
-  }
-  function handleBulkCheck(chatId,event) {
-    event.stopPropagation(); const chat=getChatById(chatId); if(!chat) return;
-    if(chat.lockHash && !unlockedChats.has(chatId)){pendingLockChatId=chatId;pendingLockReason='bulk-select';openPinModalForBulk();return;}
-    if(selectedChats.has(chatId)) selectedChats.delete(chatId); else selectedChats.add(chatId); renderChatList(); updateBulkDeleteButton();
-  }
-  function openPinModalForBulk(){pinModalTitle.textContent='Enter PIN to select this locked chat:';newPinInput.value='';newPinInput.type='password';document.getElementById('toggleNewPinBtn').textContent='◉';pinErrorEl.textContent='';pinModal.classList.add('active');document.body.classList.add('modal-open');}
-  function updateBulkDeleteButton(){document.getElementById('bulkDeleteConfirm')?.remove();if(!isBulkMode||selectedChats.size===0)return;const btn=document.createElement('button');btn.id='bulkDeleteConfirm';btn.className='bulk-delete-confirm';btn.type='button';btn.textContent=`Delete selected (${selectedChats.size})`;btn.onclick=()=>{bulkDeleteModalText.textContent=`Delete ${selectedChats.size} selected chat${selectedChats.size===1?'':'s'}?`;bulkDeleteModal.classList.add('active');document.body.classList.add('modal-open');};chatListEl.appendChild(btn);}
-  function closeBulkDeleteModal(){bulkDeleteModal.classList.remove('active');document.body.classList.remove('modal-open');}
-  async function executeBulkDelete(){const ids=Array.from(selectedChats);if(!ids.length)return;try{const {error}=await supabaseClient.from('vexel_chats').delete().in('id',ids).eq('user_id',currentUser.id);if(error)throw error;allChats=allChats.filter(c=>!ids.includes(c.id));ids.forEach(id=>{unlockedChats.delete(id);const key=draftStorageKey(id);if(key)localStorage.removeItem(key);});if(ids.includes(activeChatId)){activeChatId=allChats[0]?.id||null;chatHistory=[];if(currentUser){if(activeChatId)localStorage.setItem(activeChatStorageKey(),activeChatId);else localStorage.removeItem(activeChatStorageKey());}if(activeChatId)loadActiveChat();else renderEmptyState();}selectedChats.clear();renderChatList();}catch(error){console.error('Bulk delete error:',error);alert('Vexel could not delete the selected chats.');}finally{closeBulkDeleteModal();toggleBulkMode();}}
-  function renderChatList(filteredChats=null){
-    if(isIncognito){chatListEl.innerHTML='';return;}
-    const chats=filteredChats||allChats;
-    chatListEl.innerHTML='';
-    if(!chats.length){
-      const empty=document.createElement('div');
-      empty.className='chat-list-empty';
-      empty.textContent=currentUser?'No chats yet.':'Sign in to save chat history across devices.';
-      empty.style.cssText='padding:18px 12px;color:var(--muted);font-size:12px;line-height:1.5;text-align:center;';
-      chatListEl.appendChild(empty);
-      updateBulkDeleteButton(); return;
-    }
-    chats.forEach(chat=>{
-      const locked=isChatLocked(chat.id);
-      const item=document.createElement('div');
-      item.className=`chat-list-item${chat.id===activeChatId?' active':''}`;
-      item.setAttribute('role','listitem');
-      const title=document.createElement('span'); title.className='title'; title.textContent=chat.title; item.appendChild(title);
-      if(locked){const lock=document.createElement('span'); lock.className='lock-indicator'; lock.setAttribute('aria-label','Locked chat'); lock.title='Locked chat'; item.appendChild(lock);}
-      const actions=document.createElement('div'); actions.className='chat-actions';
-      const cb=document.createElement('input'); cb.type='checkbox'; cb.checked=selectedChats.has(chat.id); cb.setAttribute('aria-label',`Select ${chat.title}`); cb.addEventListener('click',(e)=>handleBulkCheck(chat.id,e));
-      actions.appendChild(cb); item.appendChild(actions);
-      const menuBtn=document.createElement('button'); menuBtn.type='button'; menuBtn.className='chat-row-menu-btn'; menuBtn.setAttribute('aria-label',`More options for ${chat.title}`); menuBtn.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.35" fill="currentColor"/><circle cx="12" cy="12" r="1.35" fill="currentColor"/><circle cx="19" cy="12" r="1.35" fill="currentColor"/></svg>';
-      menuBtn.addEventListener('click',(e)=>{e.stopPropagation();openChatContextMenu(chat.id,menuBtn);}); item.appendChild(menuBtn);
-      item.addEventListener('click',()=>{if(!isBulkMode)switchToChat(chat.id);}); chatListEl.appendChild(item);
-    });
-    updateBulkDeleteButton();
-  }
-  function filterChats(){const q=document.getElementById('searchInput').value.trim().toLowerCase();renderChatList(q?allChats.filter(chat=>chat.title.toLowerCase().includes(q)):null);}
-  async function renameChat(chatId,event){event?.stopPropagation();const chat=getChatById(chatId);if(!chat)return;const newName=prompt('Enter a new name for this chat:',chat.title);if(newName===null)return;const title=newName.trim().slice(0,80);if(!title)return;chat.title=title;chat.updatedAt=Date.now();renderChatList();try{await queueCloudSave(chatId);}catch(error){console.error('Rename error:',error);alert('The rename could not be saved.');}}
-  function toggleIncognito(forceState=null){const newState=forceState===null?!isIncognito:forceState;if(newState===isIncognito)return;isIncognito=newState;if(isIncognito){activeChatId=null;chatHistory=[];lastUserPrompt=null;lastUserParts=null;renderAllMessages();clearDraftUI();mainHeader.classList.add('incognito');incognitoToggle.setAttribute('aria-pressed','true');renderChatList();}else{mainHeader.classList.remove('incognito');incognitoToggle.setAttribute('aria-pressed','false');const stored=currentUser?localStorage.getItem(activeChatStorageKey()):null;activeChatId=stored&&allChats.some(c=>c.id===stored)?stored:(allChats[0]?.id||null);if(activeChatId)loadActiveChat();else renderEmptyState(Boolean(!currentUser));renderChatList();clearDraftUI();if(activeChatId)loadDraft(activeChatId);}}
-  function escapeHtml(text){return String(text ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');}
-
-  function showLockOverlay(){removeLockOverlay();messagesDiv.style.position='relative';messagesDiv.style.overflow='hidden';const overlay=document.createElement('div');overlay.className='lock-overlay';overlay.id='lockOverlay';overlay.innerHTML='<p>Locked chat</p><div class="pin-input-wrapper"><input type="password" id="lockPinInput" maxlength="4" inputmode="numeric" placeholder="Enter PIN" autocomplete="off" aria-label="Chat PIN"><button type="button" class="toggle-pin" aria-label="Show PIN">◉</button></div><button type="button" id="unlockBtn" class="menu-item" style="width:auto;background:var(--accent);color:#fff;justify-content:center;padding:8px 15px;">Unlock</button><p class="error" id="lockError"></p>';messagesDiv.appendChild(overlay);overlay.querySelector('.toggle-pin').addEventListener('click',function(){toggleLockPinVisibility(this);});overlay.querySelector('#unlockBtn').addEventListener('click',attemptUnlock);overlay.querySelector('#lockPinInput').addEventListener('keydown',e=>{if(e.key==='Enter')attemptUnlock();});setTimeout(()=>overlay.querySelector('#lockPinInput')?.focus(),0);}
-  function attemptUnlock(){const input=document.getElementById('lockPinInput');const chat=getChatById(activeChatId);if(!input||!chat?.lockHash)return;if(sha256(input.value.trim())===chat.lockHash){unlockedChats.add(activeChatId);removeLockOverlay();renderAllMessages();updateLockButtonState();}else{document.getElementById('lockError').textContent='Wrong PIN.';input.focus();}}
-  function removeLockOverlay(){document.getElementById('lockOverlay')?.remove();messagesDiv.style.overflow='auto';}
-  function openPinModal(chatId,isRemove=false){pendingLockChatId=chatId;pendingLockReason=isRemove?'remove':'';pinModalTitle.textContent=isRemove?'Enter PIN to remove lock:':'Set a 4-digit PIN to lock this chat:';newPinInput.value='';newPinInput.type='password';document.getElementById('toggleNewPinBtn').textContent='◉';pinErrorEl.textContent='';pinModal.classList.add('active');document.body.classList.add('modal-open');setTimeout(()=>newPinInput.focus(),0);}
-  function closePinModal(){pinModal.classList.remove('active');document.body.classList.remove('modal-open');pendingLockChatId=null;pendingLockReason='';newPinInput.value='';}
-  async function handlePinConfirmation(){const pin=newPinInput.value.trim();if(!/^\d{4}$/.test(pin)){pinErrorEl.textContent='PIN must be exactly 4 digits.';return;}const chat=getChatById(pendingLockChatId);if(!chat){closePinModal();return;}if(pendingLockReason==='delete'){if(sha256(pin)!==chat.lockHash){pinErrorEl.textContent='Wrong PIN.';return;}unlockedChats.add(chat.id);closePinModal();document.getElementById('deleteModal').classList.add('active');document.body.classList.add('modal-open');return;}if(pendingLockReason==='bulk-select'){if(sha256(pin)!==chat.lockHash){pinErrorEl.textContent='Wrong PIN.';return;}selectedChats.add(chat.id);closePinModal();renderChatList();updateBulkDeleteButton();return;}if(chat.lockHash){if(sha256(pin)!==chat.lockHash){pinErrorEl.textContent='Wrong PIN.';return;}chat.lockHash=null;unlockedChats.delete(chat.id);}else{chat.lockHash=sha256(pin);unlockedChats.delete(chat.id);}chat.updatedAt=Date.now();try{await queueCloudSave(chat.id);}catch(error){console.error('PIN save error:',error);pinErrorEl.textContent='The lock change could not be saved.';return;}if(chat.id===activeChatId){if(chat.lockHash)showLockOverlay();else{removeLockOverlay();renderAllMessages();}}closePinModal();updateLockButtonState();renderChatList();}
-  function updateLockButtonState(){if(!lockChatBtn)return;if(!activeChatId||isIncognito||!currentUser){lockChatBtn.style.display='none';return;}lockChatBtn.style.display='grid';const chat=getChatById(activeChatId);const locked=Boolean(chat?.lockHash);lockChatBtn.title=locked?'Unlock chat':'Lock chat';lockChatBtn.setAttribute('aria-label',locked?'Unlock chat':'Lock chat');lockChatBtn.innerHTML=locked?'<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 10V7a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>':'<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';}
-  function toggleLockChat(){if(!activeChatId||isIncognito||!currentUser)return;const chat=getChatById(activeChatId);if(chat?.lockHash)openPinModal(activeChatId,true);else openPinModal(activeChatId,false);}
-
-  function saveDraft(chatId){const key=draftStorageKey(chatId);if(!key||isIncognito)return;const draft={prompt:promptInput.value,images:selectedImages.map(img=>({mimeType:img.mimeType,data:img.data,previewUrl:img.previewUrl}))};try{localStorage.setItem(key,JSON.stringify(draft));}catch(error){console.warn('Draft cache unavailable:',error);}}
-  function loadDraft(chatId){if(!chatId||isIncognito){clearDraftUI();return;}const key=draftStorageKey(chatId);const stored=key?localStorage.getItem(key):null;if(!stored){clearDraftUI();return;}try{const draft=JSON.parse(stored);promptInput.value=draft.prompt||'';selectedImages=(draft.images||[]).slice(0,4).map(img=>({...img,id:Date.now()+Math.random()}));renderImagePreviews();promptInput.style.height='44px';promptInput.style.height=Math.min(promptInput.scrollHeight,180)+'px';}catch(error){clearDraftUI();}}
-  function clearDraftUI(){promptInput.value='';selectedImages=[];promptInput.style.height='44px';renderImagePreviews();}
-  // ========== RENDERING ==========
-  function renderImagePreviews(){imagePreviewsContainer.innerHTML='';selectedImages.forEach((img,index)=>{const thumb=document.createElement('div');thumb.className='preview-thumb';const image=document.createElement('img');image.src=img.previewUrl;image.alt=`Attachment ${index+1}`;const remove=document.createElement('button');remove.className='remove-thumb';remove.type='button';remove.setAttribute('aria-label',`Remove attachment ${index+1}`);remove.textContent='×';image.addEventListener('click',e=>{e.stopPropagation();openCropModal(index);});remove.addEventListener('click',e=>{e.stopPropagation();selectedImages.splice(index,1);renderImagePreviews();saveDraft(activeChatId);});thumb.append(image,remove);imagePreviewsContainer.appendChild(thumb);});}
-  function renderAllMessages(){removeLockOverlay();messagesDiv.innerHTML='';const column=document.createElement('div');column.className='message-column';messagesDiv.appendChild(column);if(chatHistory.length===0){const empty=document.createElement('div');empty.className='empty-state';empty.innerHTML='<div class="empty-card"><div class="empty-mark">V</div><h2>How can I help?</h2><p>Ask a question, upload an image or PDF, or use one of the tools in the composer.</p></div>';column.appendChild(empty);return;}chatHistory.forEach(msg=>{const role=msg.role==='model'?'assistant':'user';const textPart=(msg.parts||[]).find(p=>p.text);const imageParts=(msg.parts||[]).filter(p=>p.inline_data);let text=textPart?.text||'';let imgHtml='';imageParts.forEach(part=>{const mime=String(part.inline_data.mime_type||'image/png').replace(/[^a-zA-Z0-9.+\/-]/g,'');imgHtml+=`<img src="data:${mime};base64,${part.inline_data.data}" class="chat-img" alt="Attachment">`;});renderMessage(role,escapeHtml(text).replace(/\n/g,'<br>')+imgHtml,null,false,role==='user');});requestAnimationFrame(()=>{messagesDiv.scrollTop=messagesDiv.scrollHeight;});}
-  function sanitizeAssistantHtml(html){const template=document.createElement('template');template.innerHTML=html;const blocked=['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','FORM','INPUT','BUTTON','TEXTAREA','SELECT','OPTION','VIDEO','AUDIO','SOURCE','META','LINK'];template.content.querySelectorAll('*').forEach(el=>{if(blocked.includes(el.tagName)){el.remove();return;}[...el.attributes].forEach(attr=>{const name=attr.name.toLowerCase();const value=attr.value.trim();if(name.startsWith('on'))el.removeAttribute(attr.name);if(name==='href'&&!/^(https?:|mailto:)/i.test(value))el.setAttribute('href','#');if(name==='src'&&!/^(https?:\/\/|data:image\/)/i.test(value))el.removeAttribute(attr.name);if(name==='target')el.setAttribute('rel','noopener noreferrer');});});return template.innerHTML;}
-  function renderMessage(role,content,unused,smoothScroll=true,skipActions=false){const div=document.createElement('div');div.className=`message ${role}`;if(role==='assistant'){const markedHtml=typeof marked!=='undefined'?marked.parse(content,{mangle:false,headerIds:false}):escapeHtml(content);div.innerHTML=sanitizeAssistantHtml(markedHtml);if(typeof renderMathInElement==='function'){renderMathInElement(div,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});}attachCodeCopyButtons(div);if(!skipActions)addMessageActions(div,content,false);}else{div.innerHTML=content;}let column=messagesDiv.querySelector('.message-column');if(!column){column=document.createElement('div');column.className='message-column';messagesDiv.appendChild(column);}column.appendChild(div);if(smoothScroll)messagesDiv.scrollTop=messagesDiv.scrollHeight;return div;}
-  function addMessageActions(div,content,skipActions){
-  if(skipActions)return;
-  const actions=document.createElement('div');
-  actions.className='message-actions';
-  const makeButton=(label,svg,handler,cls='')=>{
-    const b=document.createElement('button'); b.type='button'; b.className=cls; b.setAttribute('aria-label',label); b.title=label; b.innerHTML=svg; b.onclick=handler; return b;
-  };
-  const copy=makeButton('Copy response','<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5 16V6a2 2 0 0 1 2-2h10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',async()=>{try{await navigator.clipboard.writeText(stripHtml(content));copy.setAttribute('aria-label','Copied');setTimeout(()=>{copy.setAttribute('aria-label','Copy response')},1200);}catch{copy.setAttribute('aria-label','Copy failed');setTimeout(()=>copy.setAttribute('aria-label','Copy response'),1200);}});
-  const regen=makeButton('Regenerate response','<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0 1 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M20 5v6h-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',()=>regenerateResponse());
-  const like=makeButton('Like','<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v10H4V10h3Zm0 10h8.4a2 2 0 0 0 1.96-1.61l1.1-5.5A2 2 0 0 0 16.5 10H13l.5-3.2A2.34 2.34 0 0 0 11.2 4.5L7 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',()=>toggleFeedback('like',like),'like-btn');
-  const dislike=makeButton('Dislike','<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V4H4v10h3Zm0-10h8.4a2 2 0 0 1 1.96 1.61l1.1 5.5A2 2 0 0 1 16.5 14H13l.5 3.2a2.34 2.34 0 0 1-2.3 2.3L7 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',()=>toggleFeedback('dislike',dislike),'dislike-btn');
-  actions.append(copy,regen,like,dislike); div.appendChild(actions);
-}
-  function stripHtml(value){const temp=document.createElement('div');temp.innerHTML=value;return temp.textContent||temp.innerText||'';}
-  function attachCodeCopyButtons(container){container.querySelectorAll('pre').forEach(pre=>{if(pre.querySelector('.copy-code-btn'))return;const btn=document.createElement('button');btn.className='copy-code-btn';btn.type='button';btn.textContent='Copy';btn.onclick=async()=>{try{await navigator.clipboard.writeText(pre.querySelector('code')?.innerText||'');btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',1200);}catch{btn.textContent='Failed';setTimeout(()=>btn.textContent='Copy',1200);}};pre.appendChild(btn);});}
-  function showTyping(){removeTyping();const div=document.createElement('div');div.className='message assistant typing-message';div.id='typingIndicator';div.innerHTML='<span class="typing-dots" aria-label="Vexel is thinking"><span></span><span></span><span></span></span>';const column=messagesDiv.querySelector('.message-column')||messagesDiv;column.appendChild(div);messagesDiv.scrollTop=messagesDiv.scrollHeight;}
-  function removeTyping(){document.getElementById('typingIndicator')?.remove();}
-  // ========== IMAGE / PDF / VOICE / CAMERA / CROP ==========
-  function handleImageSelection(event) {
-    const files = Array.from(event.target.files);
-    files.forEach(file => {
-      if (selectedImages.length >= 4) { alert('Max 4 images'); return; }
-      const reader = new FileReader();
-      reader.onload = e => {
-        const base64 = e.target.result.split(',')[1];
-        selectedImages.push({ mimeType: file.type, data: base64, previewUrl: e.target.result, id: Date.now()+Math.random() });
-        renderImagePreviews();
-        saveDraft(activeChatId);
-      };
-      reader.readAsDataURL(file);
-    });
-    imageInput.value = '';
-  }
-
-  async function handlePDFSelection(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    try {
-      const arrayBuffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      let fullText = '';
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
-        const content = await page.getTextContent();
-        fullText += content.items.map(item => item.str).join(' ') + '\n';
-      }
-      promptInput.value = promptInput.value + '\n\n[PDF Content]:\n' + fullText.slice(0,5000);
-    } catch(e) { alert('Failed to extract PDF text.'); }
-    pdfInput.value = '';
-  }
-
-  function setupVoiceRecognition() {
-    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!voiceToggleBtn) return;
-
-    if (!SpeechRecognitionAPI) {
-      voiceToggleBtn.title = 'Voice typing is not supported by this browser. Try Chrome.';
-      return;
-    }
-
-    try {
-      recognition = new SpeechRecognitionAPI();
-      recognition.continuous = true;
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 1;
-      recognition.lang = navigator.language || 'en-US';
-
-      recognition.onstart = () => {
-        voiceStartPending = false;
-        isRecording = true;
-        voiceStartedAt = Date.now();
-        voiceStatus.hidden = false;
-        voiceStatus.classList.remove('is-message');
-        voiceStatusText.textContent = 'Listening…';
-        voiceTimer.hidden = false;
-        voiceTimer.textContent = '00:00';
-        voiceToggleBtn.classList.add('is-recording');
-        voiceToggleBtn.setAttribute('aria-pressed', 'true');
-        voiceToggleBtn.setAttribute('aria-label', 'Stop voice typing');
-        voiceToggleBtn.title = 'Stop voice typing';
-        clearTimeout(voiceHideHandle);
-        clearInterval(voiceTimerHandle);
-        voiceTimerHandle = window.setInterval(updateVoiceTimer, 250);
-      };
-
-      recognition.onresult = (event) => {
-        let interimTranscript = '';
-        for (let index = event.resultIndex || 0; index < event.results.length; index++) {
-          const result = event.results[index];
-          const transcript = result?.[0]?.transcript || '';
-          if (result.isFinal && transcript) voiceFinalTranscript += transcript.trim() + ' ';
-          else interimTranscript += transcript;
-        }
-
-        const finalText = voiceFinalTranscript.trim();
-        const interimText = interimTranscript.trim();
-        promptInput.value = [voiceBaseText, finalText, interimText].filter(Boolean).join(' ');
-        promptInput.dispatchEvent(new Event('input', { bubbles: true }));
-        voiceStatusText.textContent = interimText ? 'Hearing you…' : 'Listening…';
-      };
-
-      recognition.onerror = (event) => {
-        voiceStartPending = false;
-        const messages = {
-          'not-allowed': 'Microphone permission is blocked. Allow microphone access for Vexel in browser settings.',
-          'service-not-allowed': 'The browser speech service is unavailable. Try Chrome or check your connection.',
-          'audio-capture': 'No microphone was detected. Check your device microphone.',
-          'network': 'Voice recognition could not connect. Check your internet connection.',
-          'no-speech': 'No speech detected. Tap the microphone and try again.',
-          'language-not-supported': 'This browser does not support the selected recognition language.',
-          'aborted': 'Voice typing stopped.'
-        };
-        voiceErrorMessage = messages[event?.error] || 'Voice typing could not start. Check microphone permission and try again.';
-        stopRecordingUI(voiceErrorMessage);
-      };
-
-      recognition.onend = () => {
-        voiceStartPending = false;
-        const message = voiceErrorMessage ||
-          (voiceFinalTranscript.trim() ? 'Voice added to your message' : 'Voice typing stopped');
-        stopRecordingUI(message);
-        voiceErrorMessage = '';
-      };
-    } catch (error) {
-      recognition = null;
-      console.error('Voice recognition initialization failed:', error);
-      voiceToggleBtn.title = 'Voice typing is unavailable in this browser.';
-    }
-  }
-
-  function updateVoiceTimer() {
-    if (!isRecording || !voiceTimer) return;
-    const elapsedSeconds = Math.max(0, Math.floor((Date.now() - voiceStartedAt) / 1000));
-    const minutes = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
-    const seconds = String(elapsedSeconds % 60).padStart(2, '0');
-    voiceTimer.textContent = minutes + ':' + seconds;
-  }
-
-  function startVoiceInput() {
-    if (isRecording) {
-      stopVoiceInput();
-      return;
-    }
-    if (voiceStartPending) return;
-    if (!recognition) {
-      voiceStatus.hidden = false;
-      voiceStatus.classList.add('is-message');
-      voiceStatusText.textContent = 'Voice typing is not supported here. Try Chrome and allow microphone access.';
-      voiceTimer.hidden = true;
-      voiceStopBtn.hidden = true;
-      clearTimeout(voiceHideHandle);
-      voiceHideHandle = window.setTimeout(() => { voiceStatus.hidden = true; }, 6500);
-      return;
-    }
-
-    voiceErrorMessage = '';
-    voiceBaseText = promptInput.value.trimEnd();
-    voiceFinalTranscript = '';
-    voiceStatus.hidden = false;
-    voiceStatus.classList.remove('is-message');
-    voiceStatusText.textContent = 'Starting microphone…';
-    voiceTimer.hidden = false;
-    voiceTimer.textContent = '00:00';
-    voiceStopBtn.hidden = false;
-    clearTimeout(voiceHideHandle);
-
-    try {
-      voiceStartPending = true;
-      recognition.start();
-    } catch (error) {
-      voiceStartPending = false;
-      console.error('Voice recognition could not start:', error);
-      const message = error?.name === 'NotAllowedError'
-        ? 'Microphone permission is blocked. Allow microphone access for Vexel.'
-        : 'Voice typing could not start. Wait a moment and try again.';
-      stopRecordingUI(message);
-    }
-  }
-
-  function stopVoiceInput() {
-    if (!recognition) return;
-    if (voiceStartPending && !isRecording) {
-      voiceStartPending = false;
-      try { recognition.abort(); } catch {}
-      stopRecordingUI('Voice typing stopped');
-      return;
-    }
-    if (!isRecording) return;
-    voiceErrorMessage = voiceFinalTranscript.trim()
-      ? 'Voice added to your message'
-      : 'Voice typing stopped';
-    try {
-      recognition.stop();
-    } catch (error) {
-      console.warn('Voice recognition stop failed:', error);
-      stopRecordingUI(voiceErrorMessage);
-    }
-  }
-
-  function stopRecordingUI(message = 'Voice typing stopped') {
-    isRecording = false;
-    clearInterval(voiceTimerHandle);
-    voiceTimerHandle = null;
-    if (voiceToggleBtn) {
-      voiceToggleBtn.classList.remove('is-recording');
-      voiceToggleBtn.setAttribute('aria-pressed', 'false');
-      voiceToggleBtn.setAttribute('aria-label', 'Start voice typing');
-      voiceToggleBtn.title = 'Voice typing';
-    }
-    if (!voiceStatus || !voiceStatusText) return;
-
-    voiceStatus.hidden = false;
-    voiceStatus.classList.add('is-message');
-    voiceStatusText.textContent = message;
-    if (voiceTimer) voiceTimer.hidden = true;
-    if (voiceStopBtn) voiceStopBtn.hidden = true;
-    clearTimeout(voiceHideHandle);
-    voiceHideHandle = window.setTimeout(() => {
-      if (!isRecording) voiceStatus.hidden = true;
-    }, 3600);
-    promptInput?.focus();
-  }
-
-  async function openCamera() {
-    const video = document.getElementById('cameraVideo');
-    const modal = document.getElementById('cameraModal');
-
-    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
-      alert('Camera is not available in this browser or page. Make sure Vexel is opened with HTTPS.');
-      return;
-    }
-
-    try {
-      if (cameraStream) {
-        cameraStream.getTracks().forEach(track => track.stop());
-        cameraStream = null;
-      }
-
-      let stream;
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' } },
-          audio: false
-        });
-      } catch (firstError) {
-        console.warn('Preferred camera request failed; retrying with a basic webcam request.', firstError);
-        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-      }
-
-      cameraStream = stream;
-      video.srcObject = stream;
-      modal.classList.add('active');
-
-      await new Promise(resolve => {
-        if (video.readyState >= 1 && video.videoWidth > 0) {
-          resolve();
-          return;
-        }
-        const onLoaded = () => {
-          video.removeEventListener('loadedmetadata', onLoaded);
-          resolve();
-        };
-        video.addEventListener('loadedmetadata', onLoaded, { once: true });
-      });
-
-      try {
-        await video.play();
-      } catch (playError) {
-        console.warn('Camera preview autoplay was blocked:', playError);
-      }
-    } catch (err) {
-      console.error('Camera error:', err);
-      const name = err?.name || '';
-      let message = 'Vexel could not open your camera.';
-      if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
-        message = 'Camera permission was denied. Allow camera access for Vexel in Chrome site settings, then try again.';
-      } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-        message = 'No camera was found on this device.';
-      } else if (name === 'NotReadableError' || name === 'TrackStartError') {
-        message = 'Your camera is already being used by another app or browser tab.';
-      } else if (name === 'SecurityError') {
-        message = 'The browser blocked camera access for security reasons. Open Vexel over HTTPS.';
-      }
-      alert(message);
-      if (cameraStream) {
-        cameraStream.getTracks().forEach(track => track.stop());
-        cameraStream = null;
-      }
-      modal.classList.remove('active');
-    }
-  }
-
-  function toggleTorch() {
-    if (!cameraStream) return;
-    const track = cameraStream.getVideoTracks()[0];
-    if (!track) return;
-
-    const capabilities = typeof track.getCapabilities === 'function' ? track.getCapabilities() : {};
-    if (!capabilities.torch) {
-      alert('Torch is not supported by this camera.');
-      return;
-    }
-
-    const enabled = Boolean(track.getSettings().torch);
-    track.applyConstraints({ advanced: [{ torch: !enabled }] })
-      .then(() => {
-        const button = document.getElementById('torchBtn');
-        if (button) button.textContent = !enabled ? '💡✅' : '💡';
-      })
-      .catch(error => console.warn('Torch could not be toggled:', error));
-  }
-
-  function capturePhoto() {
-    const video = document.getElementById('cameraVideo');
-
-    if (!cameraStream || video.readyState < 2 || !video.videoWidth || !video.videoHeight) {
-      alert('The camera preview is not ready yet. Wait for the preview to appear, then press Capture.');
-      return;
-    }
-
-    if (selectedImages.length >= 4) {
-      alert('Max 4 images');
-      closeCamera();
-      return;
-    }
-
-    const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) {
-      alert('Vexel could not capture the camera frame.');
-      return;
-    }
-
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
-
-    selectedImages.push({
-      mimeType: 'image/jpeg',
-      data: dataUrl.split(',')[1],
-      previewUrl: dataUrl,
-      id: Date.now() + Math.random()
-    });
-
-    renderImagePreviews();
-    saveDraft(activeChatId);
-    closeCamera();
-  }
-
-  function closeCamera() {
-    if (cameraStream) { cameraStream.getTracks().forEach(track => track.stop()); cameraStream = null; }
-    document.getElementById('cameraModal').classList.remove('active');
-  }
-
-  function openCropModal(index) {
-    currentCropIndex = index;
-    const img = selectedImages[index];
-    document.getElementById('cropImage').src = img.previewUrl;
-    document.getElementById('cropModal').classList.add('active');
-    if (cropper) cropper.destroy();
-    cropper = new Cropper(document.getElementById('cropImage'), {
-      aspectRatio: NaN, viewMode: 1, autoCropArea: 0.8, responsive: true, background: false,
-      zoomable: true, rotatable: true, scalable: true
-    });
-  }
-
-  function applyCrop() {
-    if (!cropper || currentCropIndex === null) return;
-    const canvas = cropper.getCroppedCanvas();
-    const dataUrl = canvas.toDataURL(selectedImages[currentCropIndex].mimeType);
-    selectedImages[currentCropIndex].data = dataUrl.split(',')[1];
-    selectedImages[currentCropIndex].previewUrl = dataUrl;
-    cropper.destroy();
-    cropper = null;
-    document.getElementById('cropModal').classList.remove('active');
-    renderImagePreviews();
-    saveDraft(activeChatId);
-  }
-
-  function cancelCrop() {
-    if (cropper) cropper.destroy();
-    cropper = null;
-    document.getElementById('cropModal').classList.remove('active');
-    currentCropIndex = null;
-  }
-
-  // ========== IMAGE GENERATION ==========
-  async function generateImage() {
-    const description = promptInput.value.trim() || prompt('Describe the image you want to generate:');
-    if (!description) return;
-    renderMessage('user', escapeHtml(description).replace(/\n/g,'<br>'), null, true, false);
-    chatHistory.push({ role: 'user', parts: [{ text: description }] });
-    saveCurrentChatIfNeeded();
-
-    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(description)}?width=512&height=512&nologo=true`;
-    try {
-      const tempDiv = document.createElement('div');
-      tempDiv.className = 'typing';
-      tempDiv.innerHTML = '<span></span><span></span><span></span>';
-      messagesDiv.appendChild(tempDiv);
-      messagesDiv.scrollTop = messagesDiv.scrollHeight;
-
-      const response = await fetch(url);
-      const blob = await response.blob();
-      const dataUrl = URL.createObjectURL(blob);
-      tempDiv.remove();
-
-      const imgMsg = document.createElement('div');
-      imgMsg.className = 'message assistant';
-      imgMsg.innerHTML = `<img src="${dataUrl}" class="chat-img" alt="Generated image" />`;
-      messagesDiv.appendChild(imgMsg);
-      messagesDiv.scrollTop = messagesDiv.scrollHeight;
-
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const base64 = reader.result.split(',')[1];
-        chatHistory.push({ role: 'model', parts: [{ inline_data: { mime_type: 'image/png', data: base64 } }] });
-        saveCurrentChatIfNeeded();
-      };
-      reader.readAsDataURL(blob);
-    } catch(err) { alert('Image generation failed.'); }
-  }
-
-  // ========== SHARE & DOWNLOAD ==========
-  function shareChat() {
-    let text = '';
-    chatHistory.forEach(msg => {
-      const role = msg.role === 'model' ? 'AI' : 'You';
-      const textPart = msg.parts.find(p => p.text);
-      if (textPart) text += `*${role}:* ${textPart.text}\n\n`;
-    });
-    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
-    const choice = confirm('Share via WhatsApp? Click OK for WhatsApp, Cancel to copy to clipboard.');
-    if (choice) window.open(whatsappUrl, '_blank');
-    else navigator.clipboard.writeText(text).then(() => alert('Copied to clipboard!'));
-  }
-  function downloadChat() {
-    let text = '';
-    chatHistory.forEach(msg => {
-      const role = msg.role === 'model' ? 'AI' : 'You';
-      const textPart = msg.parts.find(p => p.text);
-      if (textPart) text += `**${role}:** ${textPart.text}\n\n`;
-    });
-    const blob = new Blob([text], { type: 'text/markdown' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `vexel-chat-${Date.now()}.md`;
-    a.click();
-  }
-
-  // ========== SEND MESSAGE ==========
-  async function sendMessage(regenerating=false) {
-    if (isWaiting) return;
-    const prompt = promptInput.value.trim();
-    if (!prompt && selectedImages.length === 0 && !regenerating) return;
-    const regeneratingCommittedTurn = Boolean(regenerating && lastTurnCommitted);
-
-    if (!regenerating && !activeChatId && !isIncognito) {
-      // createNewChat switches to the local chat before starting its background
-      // cloud insert, so the AI request can begin without waiting on Supabase.
-      void createNewChat(true);
-      if (!activeChatId) return;
-    }
-
-    isWaiting = true;
-    sendBtn.disabled = true;
-    promptInput.disabled = true;
-    removeTyping();
-    let userParts = [];
-
-    try {
-      if (!regenerating) {
-        lastTurnCommitted = false;
-        if (prompt) userParts.push({ text: prompt });
-        selectedImages.forEach((img) => userParts.push({
-          inline_data: { mime_type: img.mimeType, data: img.data }
-        }));
-        const safePrompt = escapeHtml(prompt).replace(/\n/g, '<br>');
-        const safeImages = selectedImages.map((img) =>
-          `<img src="${img.previewUrl}" class="chat-img" alt="Attachment">`
-        ).join('');
-        renderMessage('user', safePrompt + safeImages, null, true, true);
-        promptInput.value = '';
-        promptInput.style.height = '44px';
-        selectedImages = [];
-        renderImagePreviews();
-        saveDraft(activeChatId);
-        lastUserPrompt = prompt;
-        lastUserParts = userParts;
-      } else {
-        if (regeneratingCommittedTurn && chatHistory.at(-1)?.role === 'model') {
-          chatHistory.pop();
-          const chat = getChatById(activeChatId);
-          if (chat) chat.messages = chatHistory;
-          await queueCloudSave(activeChatId);
-        }
-        // Remove the most recent assistant response/error from the visual thread.
-        messagesDiv.querySelector('.message.assistant:last-of-type')?.remove();
-        userParts = lastUserParts || [];
-      }
-
-      showTyping();
-      const requestHistory = regeneratingCommittedTurn ? chatHistory.slice(0, -1) : chatHistory;
-      const payload = {
-        prompt: regenerating ? (lastUserPrompt || '') : prompt,
-        history: requestHistory,
-        images: userParts.filter((part) => part.inline_data).map((part) => ({
-          mimeType: part.inline_data.mime_type,
-          data: part.inline_data.data
-        }))
-      };
-
-      const requestController = new AbortController();
-      const requestTimeout = setTimeout(() => requestController.abort(), 55000);
-      let res;
-      try {
-        res = await fetch('/api/gemini', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-          signal: requestController.signal
-        });
-      } finally {
-        clearTimeout(requestTimeout);
-      }
-      const data = await res.json().catch(() => ({
-        error: { message: 'The AI returned an invalid response. Please try again.' }
-      }));
-
-      removeTyping();
-      if (!res.ok || data.error) {
-        const message = data?.error?.message ||
-          (res.status === 429
-            ? 'Vexel is receiving too many requests. Please wait a moment and try again.'
-            : 'Vexel could not complete the request. Please try again.');
-        renderMessage('assistant', escapeHtml(message), null, true, false);
-        return;
-      }
-
-      const reply = data.candidates?.[0]?.content?.parts?.find((part) => typeof part.text === 'string')?.text;
-      if (typeof reply !== 'string') {
-        renderMessage('assistant', 'Vexel returned an unexpected response. Please try again.', null, true, false);
-        return;
-      }
-
-      renderMessage('assistant', reply, null, true, false);
-      if (!regenerating || !regeneratingCommittedTurn) {
-        chatHistory.push({ role: 'user', parts: userParts });
-      }
-      chatHistory.push({ role: 'model', parts: [{ text: reply }] });
-      lastTurnCommitted = true;
-
-      const chat = getChatById(activeChatId);
-      if (chat && !isIncognito) {
-        chat.messages = chatHistory;
-        if (chat.title === 'New Chat') {
-          const first = chatHistory.find((message) => message.role === 'user');
-          const firstText = first?.parts?.find((part) => part.text)?.text;
-          chat.title = firstText ? firstText.replace(/\s+/g, ' ').trim().slice(0, 70) : 'File chat';
-        }
-        chat.updatedAt = Date.now();
-        renderChatList();
-        await queueCloudSave(activeChatId);
-      }
-    } catch (error) {
-      console.error('Send message error:', error);
-      removeTyping();
-      const message = error?.name === 'AbortError'
-        ? 'Vexel timed out while waiting for the AI provider. Your message is still available—please try again.'
-        : (error?.message?.toLowerCase().includes('network')
-          ? 'Network error. Check your connection and try again.'
-          : 'Vexel could not complete that request. Please try again.');
-      renderMessage('assistant', escapeHtml(message), null, true, false);
-    } finally {
-      isWaiting = false;
-      sendBtn.disabled = false;
-      promptInput.disabled = false;
-      promptInput.focus();
-    }
-  }
-  async function saveCurrentChat(chatId=activeChatId){if(!chatId||isIncognito||!currentUser)return;const chat=getChatById(chatId);if(!chat)return;chat.messages=chatId===activeChatId?chatHistory:chat.messages;chat.updatedAt=Date.now();if(chat.title==='New Chat'&&chat.messages.length){const first=chat.messages.find(m=>m.role==='user');const text=first?.parts?.find(p=>p.text)?.text;chat.title=text?text.replace(/\s+/g,' ').trim().slice(0,70):'File chat';}try{await queueCloudSave(chatId);renderChatList();}catch(error){console.error('Save chat error:',error);throw error;}}
-  function saveCurrentChatIfNeeded(){return saveCurrentChat(activeChatId);}
-  function regenerateResponse() {
-    if (isWaiting) return;
-    // Preserve the exact state of the most recent attempted turn. In particular,
-    // do not infer "committed" from an older assistant reply after a failed request.
-    if (Array.isArray(lastUserParts) && lastUserPrompt !== null) {
-      sendMessage(true);
-      return;
-    }
-    // If the user switched conversations, derive the newest committed turn there.
-    let latestUser = null;
-    for (let n = chatHistory.length - 1; n >= 0; n--) {
-      if (chatHistory[n]?.role === 'user') { latestUser = chatHistory[n]; break; }
-    }
-    if (!latestUser) return;
-    lastUserPrompt = latestUser.parts?.find((part) => typeof part.text === 'string')?.text || '';
-    lastUserParts = Array.isArray(latestUser.parts) ? latestUser.parts : [];
-    lastTurnCommitted = chatHistory.at(-1)?.role === 'model';
-    sendMessage(true);
-  }
-  async function clearCurrentChat(){if(isWaiting||!activeChatId)return;if(!confirm('Clear this conversation?'))return;chatHistory=[];const chat=getChatById(activeChatId);if(chat){chat.messages=[];chat.updatedAt=Date.now();try{await queueCloudSave(activeChatId);}catch(error){console.error('Clear chat error:',error);alert('The chat could not be cleared.');return;}}clearDraftUI();renderAllMessages();renderChatList();}
-  function toggleFeedback(type,button){const key=feedbackStorageKey();if(!key||!activeChatId||isIncognito)return;let feedback={};try{feedback=JSON.parse(localStorage.getItem(key)||'{}');}catch{feedback={};}const assistantNodes=[...messagesDiv.querySelectorAll('.message.assistant')];const index=assistantNodes.indexOf(button.closest('.message.assistant'));const feedbackKey=`${activeChatId}:${index}`;feedback[feedbackKey]=feedback[feedbackKey]===type?null:type;localStorage.setItem(key,JSON.stringify(feedback));button.classList.toggle(type==='like'?'liked':'disliked',feedback[feedbackKey]===type);const sibling=type==='like'?button.nextElementSibling:button.previousElementSibling;sibling?.classList.remove(type==='like'?'disliked':'liked');}
-  function toggleTheme(){
-    document.body.classList.toggle('light-mode');
-    const theme = document.body.classList.contains('light-mode') ? 'light' : 'dark';
-    try { localStorage.setItem('vexel_theme', theme); } catch (error) { console.warn('Theme preference could not be saved:', error); }
-    updateThemeIcon();
-  }
-  function updateThemeIcon(){
-    const light = document.body.classList.contains('light-mode');
-    const button = document.getElementById('themeHeaderBtn');
-    if (button) {
-      button.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
-      button.title = light ? 'Switch to dark theme' : 'Switch to light theme';
-    }
-    const label = document.getElementById('themeMenuLabel');
-    if (label) label.textContent = light ? 'Use dark theme' : 'Use light theme';
-    const themeMeta = document.querySelector('meta[name="theme-color"]');
-    if (themeMeta) themeMeta.setAttribute('content', light ? '#ffffff' : '#171717');
-  }
-  (function(){if(localStorage.getItem('vexel_theme')==='light')document.body.classList.add('light-mode');updateThemeIcon();})();
-
-  (() => {
-    const banner = document.getElementById('installBanner');
-    const installButton = document.getElementById('installNowBtn');
-    const laterButton = document.getElementById('installLaterBtn');
-    const bannerText = document.getElementById('installBannerText');
-    let deferredInstallPrompt = null;
-    const installed = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-    const chromeBrowser = /Chrome|CriOS/i.test(navigator.userAgent) && !/Edg|OPR|SamsungBrowser/i.test(navigator.userAgent);
-    const dismissalKey = 'vexel-install-dismissed-at';
-    const dismissedRecently = () => {
-      try { return Date.now() - Number(localStorage.getItem(dismissalKey) || 0) < 7 * 24 * 60 * 60 * 1000; }
-      catch { return false; }
-    };
-    const showBanner = () => {
-      if (!banner || installed() || !chromeBrowser || dismissedRecently()) return;
-      if (deferredInstallPrompt) {
-        installButton.textContent = 'Install app';
-        bannerText.textContent = 'Add Vexel to your device for a faster, app-like experience.';
-      } else {
-        installButton.textContent = 'How to install';
-        bannerText.textContent = 'In Chrome, open the ⋮ menu and choose “Install app” or “Install page as app” if available.';
-      }
-      banner.classList.add('visible');
-    };
-    window.addEventListener('beforeinstallprompt', (event) => {
-      event.preventDefault();
-      deferredInstallPrompt = event;
-      setTimeout(showBanner, 1800);
-    });
-    window.addEventListener('appinstalled', () => {
-      deferredInstallPrompt = null;
-      banner?.classList.remove('visible');
-    });
-    installButton?.addEventListener('click', async () => {
-      if (!deferredInstallPrompt) {
-        alert('In Chrome, open the three-dot menu (⋮) and choose “Install app” or “Install page as app” when it is available.');
-        return;
-      }
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      banner?.classList.remove('visible');
-    });
-    laterButton?.addEventListener('click', () => {
-      banner?.classList.remove('visible');
-      try { localStorage.setItem(dismissalKey, String(Date.now())); } catch {}
-    });
-    window.addEventListener('load', () => setTimeout(showBanner, 2600), { once: true });
-  })();
-
-  function getInitials(username){const value=String(username||'V').trim();const parts=value.split(/[\s_-]+/).filter(Boolean);if(parts.length>=2)return `${parts[0][0]}${parts[1][0]}`.toUpperCase();return value.slice(0,1).toUpperCase();}
-  function updateAuthUI(){
-    const loggedIn = Boolean(currentUser);
-    const username = currentUser?.user_metadata?.username || currentUser?.email?.split('@')[0] || 'User';
-    const displayName = currentUser?.user_metadata?.display_name || username;
-    const avatarColor = currentUser?.user_metadata?.profile_color || '#8b7cf6';
-    const initials = getInitials(displayName);
-
-    [profileAvatar, headerProfileAvatar].forEach(el => {
-      if (el) el.textContent = initials;
-    });
-
-    profileName.textContent = loggedIn ? displayName : 'Guest';
-    profileState.textContent = loggedIn ? 'Signed in' : 'Not signed in';
-    [profileAvatar, headerProfileAvatar].forEach(el => { if (el) el.style.backgroundColor = loggedIn ? avatarColor : ''; });
-    accountMenuName.textContent = loggedIn ? displayName : 'Guest';
-    if (personalizeProfileBtn) personalizeProfileBtn.hidden = !loggedIn;
-    if (menuPasskeyBtn) menuPasskeyBtn.hidden = !loggedIn;
-    accountMenuEmail.textContent = loggedIn ? 'Vexel account' : 'Not signed in';
-
-    // Account-menu authentication actions:
-    // logged out -> Log in + Sign up
-    // logged in  -> Log out only
-    menuLoginLink.hidden = loggedIn;
-    menuSignupLink.hidden = loggedIn;
-    menuLogoutBtn.hidden = !loggedIn;
-    const themeMenuBtn = document.getElementById('themeMenuBtn');
-    if (themeMenuBtn) themeMenuBtn.hidden = false;
-
-    // Header authentication actions:
-    // logged out -> Log in + Sign up
-    // logged in  -> neither
-    const signupLink = document.getElementById('signupLink');
-    const loginLink = document.getElementById('loginLink');
-    if (signupLink) signupLink.hidden = loggedIn;
-    if (loginLink) loginLink.hidden = loggedIn;
-
-    updateLockButtonState();
-  }
-  function toggleAccountMenu(forceOpen=null,fromHeader=false){const shouldOpen=forceOpen===null?accountMenu.hidden:forceOpen;accountMenu.hidden=!shouldOpen;accountMenu.classList.toggle('from-header',Boolean(fromHeader&&shouldOpen));profileButton.setAttribute('aria-expanded',String(shouldOpen));headerProfileButton?.setAttribute('aria-expanded',String(shouldOpen));}
-  function closeAccountMenu(){accountMenu.hidden=true;accountMenu.classList.remove('from-header');profileButton.setAttribute('aria-expanded','false');headerProfileButton?.setAttribute('aria-expanded','false');}
-  function openProfileModal() {
-    if (!currentUser) return;
-    const metadata = currentUser.user_metadata || {};
-    document.getElementById('profileDisplayNameInput').value = metadata.display_name || metadata.username || '';
-    document.getElementById('profileAccentInput').value = metadata.profile_color || '#8b7cf6';
-    document.getElementById('profileModalError').textContent = '';
-    document.getElementById('profileModal').classList.add('active');
-    document.body.classList.add('modal-open');
-    setTimeout(() => document.getElementById('profileDisplayNameInput').focus(), 0);
-  }
-  function closeProfileModal() {
-    document.getElementById('profileModal').classList.remove('active');
-    document.body.classList.remove('modal-open');
-  }
-  async function saveProfile() {
-    const errorEl = document.getElementById('profileModalError');
-    const saveBtn = document.getElementById('saveProfileButton');
-    const displayName = document.getElementById('profileDisplayNameInput').value.trim();
-    const colour = document.getElementById('profileAccentInput').value;
-    if (!currentUser || !supabaseClient) { errorEl.textContent = 'Please sign in before editing your profile.'; return; }
-    if (!displayName || displayName.length > 32) { errorEl.textContent = 'Enter a display name from 1 to 32 characters.'; return; }
-    const allowedColours = ['#8b7cf6','#4f91ff','#24a98a','#d76a9e','#e49b45'];
-    if (!allowedColours.includes(colour)) { errorEl.textContent = 'Choose one of the available avatar colours.'; return; }
-    saveBtn.disabled = true; saveBtn.textContent = 'Saving…'; errorEl.textContent = '';
-    try {
-      const { data, error } = await supabaseClient.auth.updateUser({ data: { display_name: displayName, profile_color: colour } });
-      if (error) throw error;
-      currentUser = data.user || currentUser;
-      updateAuthUI();
-      closeProfileModal();
-    } catch (error) {
-      console.error('Profile update failed:', error);
-      errorEl.textContent = error?.message || 'Vexel could not save your profile. Please try again.';
-    } finally {
-      saveBtn.disabled = false; saveBtn.textContent = 'Save changes';
-    }
-  }
-  async function createPasskey() {
-    closeAccountMenu();
-    if (!currentUser || !supabaseClient) { alert('Please sign in before creating a passkey.'); return; }
-    if (!window.isSecureContext || !navigator.credentials || typeof supabaseClient.auth.registerPasskey !== 'function') {
-      alert('Passkeys are not available in this browser session. Update Vexel and use the secure HTTPS website, then try again.');
-      return;
-    }
-    if (menuPasskeyBtn) { menuPasskeyBtn.disabled = true; menuPasskeyBtn.textContent = 'Creating passkey…'; }
-    try {
-      const { data, error } = await supabaseClient.auth.registerPasskey();
-      if (error) throw error;
-      alert('Passkey created successfully. You can now use your device or password manager to sign in.');
-      console.info('Vexel passkey registered:', data?.id || 'created');
-    } catch (error) {
-      console.error('Passkey registration failed:', error);
-      const code = String(error?.code || error?.name || '');
-      const message = code.includes('passkey_disabled')
-        ? 'Passkeys are not enabled for this Supabase project yet. The site owner must enable Authentication → Passkeys and configure the Vexel domain in Supabase.'
-        : (error?.message || 'Vexel could not create a passkey. Check the Supabase Passkeys setting and try again.');
-      alert(message);
-    } finally {
-      if (menuPasskeyBtn) { menuPasskeyBtn.disabled = false; menuPasskeyBtn.textContent = 'Create a passkey'; }
-    }
-  }
-  window.openProfileModal = openProfileModal;
-  window.closeProfileModal = closeProfileModal;
-  window.saveProfile = saveProfile;
-  window.createPasskey = createPasskey;
-
-  async function logout(){
-  if(!supabaseClient)return;
-
-  menuLogoutBtn.disabled=true;
-
-  try{
-    const {error}=await supabaseClient.auth.signOut();
-
-    if(error)throw error;
-
-  }catch(error){
-    console.error('Logout error:',error);
-    alert('Vexel could not log you out. Please try again.');
-
-  }finally{
-    menuLogoutBtn.disabled=false;
-    closeAccountMenu();
-  }
-}
-</script>
-
-<script src="vexel-ui-fixes.js"></script>
+<script defer src="/vexel-ui-fixes.js"></script>
   <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
